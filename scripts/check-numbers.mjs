@@ -15,7 +15,7 @@ const documents = [
   'docs/sauat/RELEASE_CANDIDATE.md'
 ];
 const MAX_FILE_BYTES = 20_000_000;
-const EXPECTED = { stories: 7, practice: 5, diagnostic: 2, tests: 83, startupKb: 134.6, slides: 10 };
+const EXPECTED = { stories: 7, practice: 5, diagnostic: 2, tests: 84, startupKb: 134.6, slides: 10 };
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -114,7 +114,7 @@ try {
   const startupAgrees = Math.abs(startupKb - EXPECTED.startupKb) <= 0.5 && startupMatches.length > 0;
   const rows = [
     row(`${storyCount.stories.length} (practice ${practice} + diagnostic ${diagnostic})`, storyCount.source, /\b7\s+(?:истори|stories|әңгім)/iu, storyCount.stories.length === EXPECTED.stories && practice === EXPECTED.practice && diagnostic === EXPECTED.diagnostic),
-    row(`${tests.tests} (pass ${tests.passed}, fail ${tests.failed})`, 'node --test; разбор ℹ tests/pass/fail', /\b83\s*\/\s*83\b|\b83\s+(?:теста|тестов),\s*83\s+pass,\s*0\s+fail\b/iu, tests.exitCode === 0 && tests.tests === EXPECTED.tests && tests.passed === EXPECTED.tests && tests.failed === 0),
+    row(`${tests.tests} (pass ${tests.passed}, fail ${tests.failed})`, 'node --test; разбор ℹ tests/pass/fail', /\b84\s*\/\s*84\b|\b84\s+(?:теста|тестов),\s*84\s+pass,\s*0\s+fail\b/iu, tests.exitCode === 0 && tests.tests === EXPECTED.tests && tests.passed === EXPECTED.tests && tests.failed === 0),
     row(`${startupKb.toFixed(1)} KB gzip (ожидалось ≈${EXPECTED.startupKb.toFixed(1)} KB)`, 'scripts/size.mjs через временный demo dist', /13[45](?:[,.][0-9])?\s*(?:КБ|KB)\s*gzip/iu, startupAgrees),
     {
       number: `${videoBytes ?? 'MISSING'} B; ${slidesBytes ?? 'MISSING'} B (< ${MAX_FILE_BYTES.toLocaleString('ru-RU')} B)`,

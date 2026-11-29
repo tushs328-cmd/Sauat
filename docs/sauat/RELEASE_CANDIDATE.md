@@ -11,7 +11,7 @@
 - Отдельные SHA-256 файлов live URL и чистой `build:demo` совпали для 27/27 файлов; составной хэш списка не используется.
 
 ## Проверки на чистой копии `git archive HEAD`
-- `npm test`: 83/83, 0 ошибок.
+- `npm test`: 84/84, 0 ошибок.
 - `npm run validate`: 0 ошибок (предупреждения эвристики длины вариантов).
 - `npm run build:demo`: 7 историй (5 practice + 2 diagnostic).
 - `node scripts/static-smoke.mjs --include-draft`: PASS.

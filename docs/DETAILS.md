@@ -69,7 +69,7 @@ python3 -m http.server 4173 --directory dist
 
 | Что | На каком наборе | Результат | Команда воспроизведения |
 |---|---|---|---|
-| Node-тесты | Репозиторий, текущий `content/` и `src/` | 83 теста, 83 pass, 0 fail | `node --test` |
+| Node-тесты | Репозиторий, текущий `content/` и `src/` | 84 теста, 84 pass, 0 fail | `node --test` |
 | Demo-сборка | 5 practice + 2 diagnostic, fixture исключён | `dist` создан, 7 demo draft stories | `npm run build:demo` |
 | Размер стартового набора | Временный demo `dist`, измерение `scripts/size.mjs` | ≈135 KB gzip; всего ≈135 KB gzip; лимит пройден | `npm run size` и `npm run check:numbers` |
 | Static smoke | Demo-манифест, ассеты, относительный Service Worker, localStorage-экспорт | PASS | `node scripts/static-smoke.mjs --include-draft` |
