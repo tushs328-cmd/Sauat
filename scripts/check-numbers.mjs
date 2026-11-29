@@ -15,7 +15,7 @@ const documents = [
   'docs/sauat/RELEASE_CANDIDATE.md'
 ];
 const MAX_FILE_BYTES = 20_000_000;
-const EXPECTED = { stories: 7, practice: 5, diagnostic: 2, tests: 76, startupKb: 129.8, slides: 10 };
+const EXPECTED = { stories: 7, practice: 5, diagnostic: 2, tests: 80, startupKb: 133.1, slides: 10 };
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -110,12 +110,12 @@ try {
   const videoDocumentMatches = videoBytes === null ? [] : documentMatches(new RegExp(`\\b${videoBytes}\\b`));
   const slidesDocumentMatches = slidesBytes === null ? [] : documentMatches(new RegExp(`\\b${slidesBytes}\\b`));
   const limitDocumentMatches = documentMatches(/20[\s\u00a0]*000[\s\u00a0]*000\s*(?:байт|bytes)?/iu);
-  const startupMatches = documentMatches(/129(?:[,.]4)?\s*(?:КБ|KB)\s*gzip/iu);
+  const startupMatches = documentMatches(/133(?:[,.]1)?\s*(?:КБ|KB)\s*gzip/iu);
   const startupAgrees = Math.abs(startupKb - EXPECTED.startupKb) <= 0.5 && startupMatches.length > 0;
   const rows = [
     row(`${storyCount.stories.length} (practice ${practice} + diagnostic ${diagnostic})`, storyCount.source, /\b7\s+(?:истори|stories|әңгім)/iu, storyCount.stories.length === EXPECTED.stories && practice === EXPECTED.practice && diagnostic === EXPECTED.diagnostic),
-    row(`${tests.tests} (pass ${tests.passed}, fail ${tests.failed})`, 'node --test; разбор ℹ tests/pass/fail', /\b76\s*\/\s*76\b|\b76\s+(?:теста|тестов),\s*76\s+pass,\s*0\s+fail\b/iu, tests.exitCode === 0 && tests.tests === EXPECTED.tests && tests.passed === EXPECTED.tests && tests.failed === 0),
-    row(`${startupKb.toFixed(1)} KB gzip (ожидалось ≈${EXPECTED.startupKb.toFixed(1)} KB)`, 'scripts/size.mjs через временный demo dist', /129(?:[,.]4)?\s*(?:КБ|KB)\s*gzip/iu, startupAgrees),
+    row(`${tests.tests} (pass ${tests.passed}, fail ${tests.failed})`, 'node --test; разбор ℹ tests/pass/fail', /\b80\s*\/\s*80\b|\b80\s+(?:теста|тестов),\s*80\s+pass,\s*0\s+fail\b/iu, tests.exitCode === 0 && tests.tests === EXPECTED.tests && tests.passed === EXPECTED.tests && tests.failed === 0),
+    row(`${startupKb.toFixed(1)} KB gzip (ожидалось ≈${EXPECTED.startupKb.toFixed(1)} KB)`, 'scripts/size.mjs через временный demo dist', /133(?:[,.]1)?\s*(?:КБ|KB)\s*gzip/iu, startupAgrees),
     {
       number: `${videoBytes ?? 'MISSING'} B; ${slidesBytes ?? 'MISSING'} B (< ${MAX_FILE_BYTES.toLocaleString('ru-RU')} B)`,
       source: 'docs/video/SAUAT_pitch.mp4 + docs/slides/export/slides.pdf',
