@@ -15,3 +15,11 @@ test('каждый модуль, импортируемый main.js, есть в
     }
   }
 });
+
+test('сборка не вставляет второе объявление activeProgress поверх исходного', () => {
+  const source = read('public/js/main.js');
+  const declarations = source.match(/(?:const|function)\s+activeProgress/g) || [];
+  assert.ok(declarations.length <= 1, 'в исходнике больше одного объявления activeProgress');
+  const build = read('scripts/build-static.mjs');
+  assert.ok(build.includes('activeProgress\\b/.test(main)'),'build-static.mjs должен проверять существующее объявление activeProgress до вставки');
+});

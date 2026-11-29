@@ -255,7 +255,9 @@ let main = fs.readFileSync(path.join(publicRoot, 'js', 'main.js'), 'utf8');
 main = `globalThis.__SAULAT_STATIC__ = true;\nconst STATIC_BASE = new URL('../', import.meta.url);\nconst staticUrl = (value) => new URL(String(value).replace(/^\\/+/, ''), STATIC_BASE).href;\n${main}`;
 main = main.replace("? `/${file}` : file", "? staticUrl(file) : file");
 main = main.replace('if (demoMode || devMode || state.juryMode) return true;', 'if (devMode || state.juryMode) return true;');
-main = main.replace('const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;', "const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;\nfunction activeProgress() { return state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress; }");
+if (!/\b(?:const|function)\s+activeProgress\b/.test(main)) {
+  main = main.replace('const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;', "const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;\nfunction activeProgress() { return state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress; }");
+}
 main = main.replaceAll('const progress = state.juryMode && state.juryProgress ? state.juryProgress : state.progress;', 'const progress = activeProgress();');
 main = main.replaceAll('state.progress.completedStories', 'activeProgress().completedStories');
 main = main.replaceAll('state.progress.xp', 'activeProgress().xp');
