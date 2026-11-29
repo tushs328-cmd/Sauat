@@ -53,12 +53,12 @@ python3 -m http.server 4173 --directory dist
 | Экран | Что видит пользователь и правило | Файл кода |
 |---|---|---|
 | Карта | Hero, карточки practice, отдельный блок диагностики, прогресс, кабинет учителя, экспорт и ссылки «Об игре»/«О проекте». Очередность practice блокирует следующую историю; `?jury=1` открывает demo-маршрут. | `public/js/main.js`: `map`, `practiceNode`, `diagnosticCard`, `storyUnlocked` |
-| История | Заголовок, hook, реконструкция/ассет, статус проверки, документы и сегменты с ID; затем кнопка перехода к заданиям. Правило — сначала прочитать источник, затем отвечать. | `public/js/main.js`: `storyIntro`, `storyImage`, `reviewBanner` |
+| История | Заголовок, hook, реконструкция/ассет, статус проверки, документы и сегменты с ID; затем кнопка перехода к заданиям. Правило — сначала прочитать текст, затем отвечать. | `public/js/main.js`: `storyIntro`, `storyImage`, `reviewBanner` |
 | Задание типа «найди» | Вопрос и варианты ответа; движок сравнивает выбранные ID с `correctOptionIds`. Ошибка классифицируется как `fact_not_found`. | `public/js/main.js`: `taskScreen`; `public/js/engine.js`: `evaluateTask` |
 | Задание типа «сделай вывод» | Вопрос, варианты и, если требуется контрактом, выбор доказательства из сегментов. Ответ и доказательство проверяются раздельно. | `public/js/main.js`: `taskScreen`, `evidenceGroups`; `public/js/engine.js`: `evaluateTask` |
 | Задание типа «проверь утверждение» | Показывается claim и набор вариантов; доказательство проверяется отдельным набором. Ошибка доказательства получает тип `similar_not_proving`, а неверный вывод — `conclusion_beyond_data`. | `public/js/main.js`: `taskScreen`; `public/js/engine.js`: `evaluateTask`; `src/mentor.js`: стратегия `check_contradiction` |
-| Подсказки | После попытки practice-истории можно открыть до трёх уровней. Подсказка содержит опору на цитату и не выдаёт готовый ответ; источник помечается как rules, offline или AI. Диагностика работает без подсказок. | `public/js/main.js`: `showHint`, `mentorBadge`; `public/js/engine.js`: `nextHint`; `src/mentor.js`, `src/ai.js` |
-| Итоги practice | Награда, XP, число решённых миссий, источники, выбранные доказательства и список того, что повторить. | `public/js/main.js`: `reveal`, `storySummaryMarkup`; `public/js/storage.js`: `recordAttempt` |
+| Подсказки | После попытки practice-истории можно открыть до трёх уровней. Подсказка опирается на цитату и не выдаёт готовый ответ; режим помечается как rules, offline или AI. Диагностика работает без подсказок. | `public/js/main.js`: `showHint`, `mentorBadge`; `public/js/engine.js`: `nextHint`; `src/mentor.js`, `src/ai.js` |
+| Итоги practice | Награда, XP, число решённых миссий, выбранные доказательства и список того, что повторить. | `public/js/main.js`: `reveal`, `storySummaryMarkup`; `public/js/storage.js`: `recordAttempt` |
 | Итоги диагностики | Число верных ответов только по первой попытке, пометка «без подсказок» и пояснение, что повторные попытки не меняют результат. | `public/js/main.js`: `diagnosticComplete`; `public/js/storage.js`: `recordAttempt` |
 | Кабинет учителя | Пустое состояние до импорта, экспорт JSON у ученика, импорт одного или нескольких JSON, главная диагностическая метрика, навыки и типы ошибок. | `public/js/main.js`: `results`, `summarizeEvents`, `importFiles`; `public/js/storage.js`: `exportEvents`, `importTeacherEvents` |
 | Как пользоваться кабинетом | Три шага: попросить экспорт, импортировать файл, читать метрику и навыки. | `public/js/main.js`: `teacherGuideScreen`; `public/js/i18n/ru.js`, `public/js/i18n/kk.js` |
@@ -71,12 +71,12 @@ python3 -m http.server 4173 --directory dist
 |---|---|---|---|
 | Node-тесты | Репозиторий, текущий `content/` и `src/` | 76 тестов, 76 pass, 0 fail | `node --test` |
 | Demo-сборка | 5 practice + 2 diagnostic, fixture исключён | `dist` создан, 7 demo draft stories | `npm run build:demo` |
-| Размер стартового набора | Временный demo `dist`, измерение `scripts/size.mjs` | 129,4 KB gzip; всего 132,5 KB gzip; лимит пройден | `npm run size` и `npm run check:numbers` |
+| Размер стартового набора | Временный demo `dist`, измерение `scripts/size.mjs` | ≈129 KB gzip; всего ≈133 KB gzip; лимит пройден | `npm run size` и `npm run check:numbers` |
 | Static smoke | Demo-манифест, ассеты, относительный Service Worker, localStorage-экспорт | PASS | `node scripts/static-smoke.mjs --include-draft` |
 | Валидатор контента | JSON-истории из `content/*.json` | Exit code 0; эвристические предупреждения не являются ошибками | `npm run validate` |
 | Числовой контракт документов | `docs/DETAILS.md`, README и `docs/sauat/{FORM_COPYPASTE,ONE_PAGER,RELEASE_CANDIDATE}.md` | Скрипт запускается; текущий exit code 0 | `npm run check:numbers` |
 
-Последний запуск `check:numbers` пересчитал видео как `4 992 839 B`, PDF как `293 858 B`, 10 страниц и стартовый набор как `129,4 KB gzip`; весь demo `dist` — `126,3 KB gzip`. Все проверки числового контракта завершились с exit code `0`.
+Последний запуск `check:numbers` пересчитал видео как `4 992 839 B`, PDF как `236 721 B`, 10 страниц и стартовый набор как `≈129 KB gzip`; весь demo `dist` — `≈133 KB gzip`. Все проверки числового контракта завершились с exit code `0`.
 
 ## Честные пределы и ограничения
 
