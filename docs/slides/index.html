@@ -24,6 +24,7 @@
     .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
     .slide { display: none; position: relative; width: 100vw; height: 100vh; overflow: hidden; padding: 5.5vh 6.5vw 6.5vh; background: var(--paper); }
     .slide.is-active { display: block; }
+    .print-all .slide { display: block !important; }
     .slide::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 92% 8%, rgba(217,167,44,.16), transparent 25%), linear-gradient(135deg, rgba(185,229,208,.16), transparent 42%); }
     .slide.dark { color: var(--cream); background: var(--ink); }
     .slide.dark::before { background: radial-gradient(circle at 82% 18%, rgba(217,167,44,.22), transparent 28%), radial-gradient(circle at 10% 90%, rgba(185,229,208,.12), transparent 28%); }
@@ -87,6 +88,16 @@
     .privacy-icon { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--mint); }
     .privacy-item p { color: var(--muted); font-size: clamp(19px, 1.35vw, 22px); line-height: 1.3; }
     .dark .privacy-item p { color: #d1e4d7; }
+    .ai-loop { display: grid; gap: 12px; margin-top: 2vh; }
+    .ai-step { padding: 15px 18px; border-left: 5px solid var(--gold); background: rgba(255,255,255,.08); }
+    .ai-step:nth-child(2) { border-color: var(--mint); }
+    .ai-step:nth-child(3) { border-color: #86b8a1; }
+    .ai-step b { display: block; color: var(--gold); font-size: 19px; letter-spacing: .06em; text-transform: uppercase; }
+    .ai-step span { display: block; margin-top: 6px; color: #d1e4d7; font-size: clamp(18px, 1.25vw, 21px); line-height: 1.25; }
+    .jury-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 4vh; }
+    .jury-grid div { min-height: 78px; padding: 11px 12px; border-top: 2px solid var(--mint); color: var(--ink-2); }
+    .jury-grid b { display: block; color: var(--gold); font-size: 28px; line-height: 1; }
+    .jury-grid span { display: block; margin-top: 7px; font-size: 17px; line-height: 1.15; }
     .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 6vh; }
     .roadmap-step { min-height: 160px; padding: 22px; border-left: 5px solid var(--gold); background: rgba(255,255,255,.65); }
     .roadmap-step h3 { margin-top: 22px; }
@@ -112,6 +123,7 @@
       h2 { font-size: 34px; }
       .split, .two-col { grid-template-columns: 1fr; gap: 30px; }
       .flow, .shot-grid, .roadmap { grid-template-columns: 1fr; margin-top: 32px; }
+      .jury-grid { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
       .flow-step { min-height: 0; }
       .flow-arrow { display: none; }
       .shot.large { grid-row: auto; }
@@ -123,7 +135,7 @@
       @page { size: 16in 9in; margin: 0; }
       html, body { background: white; overflow: visible; }
       .deck { width: auto; height: auto; overflow: visible; }
-      .slide, .slide.is-active { display: block; width: 100vw; height: 56.25vw; min-height: 0; page-break-after: always; break-after: page; padding: 5.5vh 6.5vw 6.5vh; }
+      .slide, .slide.is-active { display: block !important; width: 100vw; height: 56.25vw; min-height: 0; page-break-after: always; break-after: page; padding: 5.5vh 6.5vw 6.5vh; }
       .slide:last-child { page-break-after: auto; break-after: auto; }
       .controls { display: none; }
       .slide::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -138,7 +150,7 @@
         <div class="kicker" style="margin-top:9vh">Функциональная грамотность для 7–9 класса</div>
         <h1>Читать мало.<br><span class="accent">Важно доказать.</span></h1>
         <p class="lead">Игровые истории, где ученик читает фрагменты, проверяет вывод и учится отвечать с опорой на текст.</p>
-        <div class="meta"><span>MEms</span><span>офлайн-first</span><span>демо для жюри</span></div>
+        <div class="meta"><span>MEms</span><span>офлайн-first</span><span>ITFest 2026</span></div>
         <p class="source">SAUAT · презентация продукта · 2026</p>
       </div>
       <div class="number">01</div>
@@ -167,14 +179,14 @@
     <section class="slide dark" data-slide="3">
       <div class="content">
         <div class="kicker">Идея SAUAT</div>
-        <h2>Карта приключений превращает чтение в короткую проверяемую миссию</h2>
-        <p class="lead">История даёт контекст. Ответ требует вывода. Доказательство возвращает ученика к тексту.</p>
+        <h2>Ответ и доказательство живут в одном учебном маршруте</h2>
+        <p class="lead">SAUAT соединяет игровую историю с проверкой опоры: ученик показывает не только что выбрал, но и на какой фрагмент опирался.</p>
         <div class="two-col">
           <div>
-            <p class="big-line">Один экран, одна мысль, один следующий шаг.</p>
-            <p class="small-copy">В статическом демо аккаунт не нужен: прогресс хранится локально, а маршрут ведёт от документа к результату.</p>
+            <p class="big-line">Оригинальность — в раздельной проверке ответа и доказательства.</p>
+            <p class="small-copy">Движок различает «факт не найден», слабое доказательство и вывод за пределами данных. Это даёт ученику предмет для исправления.</p>
           </div>
-          <div class="metric"><strong>SAUAT</strong><span>Читай. Исследуй. Доказывай.</span></div>
+          <div class="metric"><strong>7 историй</strong><span>5 practice и 2 diagnostic в demo-режиме. Все записи имеют статус draft, поэтому пилот и образовательный эффект не выдаются за измеренный результат.</span></div>
         </div>
       </div>
       <div class="number">03</div>
@@ -183,11 +195,11 @@
     <section class="slide" data-slide="4">
       <div class="content">
         <div class="kicker">Как работает</div>
-        <h2>История → ответ и доказательство → подсказка наставника</h2>
+        <h2>Учебный цикл: чтение, доказательство, обратная связь</h2>
         <div class="flow">
-          <div class="flow-step"><span class="step-no">01</span><span class="flow-arrow">→</span><h3>История</h3><p>Короткие документы с ID и источниками. Сначала ученик читает контекст.</p></div>
-          <div class="flow-step"><span class="step-no">02</span><span class="flow-arrow">→</span><h3>Ответ и доказательство</h3><p>Ответ нужно подтвердить фрагментом. Первая попытка сохраняется отдельно.</p></div>
-          <div class="flow-step"><span class="step-no">03</span><h3>Подсказка наставника</h3><p>Подсказка объясняет стратегию, а не выдаёт готовый ответ; в статическом демо работают встроенные правила.</p></div>
+          <div class="flow-step"><span class="step-no">01</span><h3>Прочитать</h3><p>Короткий документ с ID и источниками задаёт контекст. Сначала ученик возвращается к тексту.</p></div>
+          <div class="flow-step"><span class="step-no">02</span><h3>Обосновать</h3><p>Ученик выбирает ответ и подтверждающий фрагмент. Первая попытка сохраняется отдельно.</p></div>
+          <div class="flow-step"><span class="step-no">03</span><h3>Переосмыслить</h3><p>Подсказка объясняет стратегию проверки, а не выдаёт готовый ответ. Диагностика работает без подсказок.</p></div>
         </div>
         <p class="source">В диагностике подсказки отключены, чтобы измерять навык чтения и доказательства.</p>
       </div>
@@ -197,32 +209,33 @@
     <section class="slide" data-slide="5">
       <div class="content">
         <div class="kicker">Демо</div>
-        <h2>Ученик видит маршрут, задание и следующий шаг</h2>
+        <h2>Прототип можно проверить по трём экранам</h2>
         <div class="shot-grid">
           <figure class="shot large"><img src="../demo/map-7-stories-1280.png" alt="Карта SAUAT: пять историй и две диагностики"></figure>
           <figure class="shot"><img src="../demo/story-summary-1280.png" alt="Итоги истории с выбранными доказательствами и блоком что повторить"></figure>
           <figure class="shot"><img src="../demo/teacher-cabinet-1280.png" alt="Кабинет учителя с экспортом и импортом результатов"></figure>
         </div>
         <p class="demo-link"><span>▶</span>Питч-видео: файл SAUAT_pitch.mp4 (прикладывается к заявке)</p>
-        <p class="source">Demo-манифест: пять историй и две диагностики; все записи `draft`, казахский reviewStatus требует человека.</p>
+        <p class="source">Demo-манифест: 5 practice и 2 diagnostic; все записи `draft`, казахский reviewStatus требует проверки носителем.</p>
       </div>
       <div class="number">05</div>
     </section>
 
     <section class="slide dark" data-slide="6">
       <div class="content">
-        <div class="kicker">ИИ и офлайн</div>
-        <h2>Экспериментальный ИИ выбирает стратегию, офлайн сохраняет маршрут</h2>
+        <div class="kicker">ИИ как партнёр в мышлении</div>
+        <h2>ИИ помогает думать, а не отвечает</h2>
         <div class="two-col">
           <div>
-            <p class="big-line">Экспериментальный ИИ выбирает стратегию.</p>
-            <p class="small-copy">Встроенные правила обеспечивают резервный режим. Статическое демо — rules only. Повторный live-тест финального контракта не выполнен.</p>
+            <p class="big-line">Наставник не называет ответ, а задаёт наводящий вопрос.</p>
+            <p class="small-copy">После попытки система видит профиль ошибки и предлагает следующий шаг: «Какой фрагмент подтверждает этот вывод?» или «Что противоречит твоей гипотезе?». Ответ остаётся задачей ученика.</p>
+            <p class="source" style="margin-top:3vh">Публичная версия: rules-наставник, не ИИ; ИИ-режим опционален и локален (Ollama), в публичную сборку не включён.</p>
           </div>
-          <ul class="tech-list">
-            <li><b>Локально</b><span>контент, прогресс и подсказки по правилам</span></li>
-            <li><b>ИИ</b><span>Локальная Ollama, только для выбора стратегии</span></li>
-            <li><b>Офлайн</b><span>Service Worker и кэш истории</span></li>
-          </ul>
+          <div class="ai-loop">
+            <div class="ai-step"><b>01 · Попытка</b><span>Система фиксирует ответ, доказательство и номер попытки.</span></div>
+            <div class="ai-step"><b>02 · Стратегия</b><span>Rules или локальный ИИ возвращают только допустимый следующий шаг.</span></div>
+            <div class="ai-step"><b>03 · Решение ученика</b><span>Ученик снова работает с фрагментом и принимает решение сам.</span></div>
+          </div>
         </div>
       </div>
       <div class="number">06</div>
@@ -231,13 +244,13 @@
     <section class="slide" data-slide="7">
       <div class="content">
         <div class="kicker">Для учителя</div>
-        <h2>Кабинет отвечает на один практический вопрос: что понял ученик</h2>
+        <h2>Учитель видит навык, а не только балл</h2>
         <div class="split">
           <div>
-            <p class="statement">Экспорт у ученика → импорт здесь.</p>
-            <p class="small-copy">Кабинет принимает JSON-файлы, удаляет дубликаты и показывает навыки по импортированным событиям. Стартовый набор — около 123 КБ gzip.</p>
+            <p class="statement">Экспорт у ученика. Импорт у учителя.</p>
+            <p class="small-copy">Кабинет принимает JSON-файлы, удаляет дубликаты и показывает типы ошибок. Данные можно перенести без обязательного аккаунта и без серверной синхронизации.</p>
           </div>
-          <div class="metric"><strong>Главная метрика</strong><span>Доля диагностических заданий, где одновременно верны ответ и доказательство с первой попытки без подсказок. Entry и exit считаются отдельно; события режима жюри исключаются.</span></div>
+          <div class="metric"><strong>Главная метрика</strong><span>Доля firstTry в диагностике, где одновременно верны ответ и доказательство, а hintsUsed = 0. Entry и exit считаются отдельно; события режима жюри исключаются.</span></div>
         </div>
         <p class="source">Режим жюри не попадает в главную метрику кабинета.</p>
       </div>
@@ -246,24 +259,19 @@
 
     <section class="slide" data-slide="8">
       <div class="content">
-        <div class="kicker">Наблюдаемые свойства MVP</div>
-        <h2>Что есть в текущем сценарии SAUAT</h2>
+        <div class="kicker">Исполнение прототипа</div>
+        <h2>Что жюри может проверить сейчас</h2>
         <div class="two-col">
           <ul class="tech-list">
-            <li><b>Оффлайн-first и лёгкий клиент</b><span>нативный HTML/CSS/ES-модули, PWA и localStorage без внешнего CDN</span></li>
-            <li><b>Доказательство отдельно от ответа</b><span>ученик выбирает и проверяет фрагменты, а не только вариант ответа</span></li>
-            <li><b>Диагностика entry / exit</b><span>входной и итоговый замер работают без подсказок</span></li>
-            <li><b>Учитель видит тип ошибки</b><span>кабинет показывает факт, слабое доказательство и слишком широкий вывод</span></li>
+            <li><b>Маршрут</b><span>карта, история, задание, доказательство, подсказка, итоги</span></li>
+            <li><b>Офлайн</b><span>PWA-кэш и localStorage, без внешнего CDN в статическом demo</span></li>
+            <li><b>Диагностика</b><span>entry / exit работают без подсказок и считаются по первой попытке</span></li>
+            <li><b>Кабинет</b><span>JSON import/export, навыки и типы ошибок после загрузки событий</span></li>
           </ul>
           <div>
-            <p class="big-line">Наблюдаемые свойства MVP</p>
-            <p class="small-copy">Это не рейтинг и не обещание измеренного превосходства: отличия видны в текущем клиентском сценарии и импортированных событиях. Стартовый набор — около 123 КБ gzip.</p>
-            <p class="source ai-disclosure">
-              <span><strong>ИИ-инструменты разработки:</strong> Codex и ChatGPT (код, ревью, тесты, тексты), Claude (руководство разработкой, проверка, контент), OpenAI ImageGen (иллюстрация главного экрана), ElevenLabs (озвучка питч-видео).</span>
-              <span><strong>ИИ в продукте:</strong> локальная Ollama (qwen2.5:1.5b) только в локальной серверной версии; в публичном демо — встроенные правила (rules), не ИИ.</span>
-              <span><strong>Библиотеки:</strong> Express, Ajv, Playwright (тестирование).</span>
-              <span><strong>Визуальная методика:</strong> unslop (CC BY 4.0, Дамир Соколовский).</span>
-            </p>
+            <p class="big-line">Прототип работает как проверяемый маршрут.</p>
+            <p class="small-copy">Доступны русский и казахский интерфейсы, 5 practice и 2 diagnostic истории. Все записи помечены `draft`; это демонстрационный контент, а не подтверждение качества школьного курса.</p>
+            <div class="metric"><strong>≈129 КБ gzip</strong><span>Стартовый набор demo по текущей проверке. Лимит и точный размер пересчитаны после экспорта PDF.</span></div>
           </div>
         </div>
       </div>
@@ -272,12 +280,13 @@
 
     <section class="slide dark" data-slide="9">
       <div class="content">
-        <div class="kicker">Безопасность и приватность</div>
-        <h2>В статическом демо базовый сценарий не требует аккаунта</h2>
+        <div class="kicker">Данные, этика и доступность</div>
+        <h2>Данные и этика</h2>
         <div class="privacy">
-          <div class="privacy-item"><span class="privacy-icon"></span><p>Прогресс хранится на устройстве ученика. Учитель получает только экспортированный файл.</p></div>
-          <div class="privacy-item"><span class="privacy-icon"></span><p>События содержат технический идентификатор без имени и контактных данных ученика.</p></div>
-          <div class="privacy-item"><span class="privacy-icon"></span><p>Импорт проверяет схему и дубликаты. Режим жюри отделяет демонстрационные события от главной метрики.</p></div>
+          <div class="privacy-item"><span class="privacy-icon"></span><p>Статический demo не требует аккаунта. Прогресс хранится на устройстве ученика, учитель получает экспортированный JSON.</p></div>
+          <div class="privacy-item"><span class="privacy-icon"></span><p>События содержат технический anonId без имени и контактов. Импорт проверяет схему и удаляет дубликаты.</p></div>
+          <div class="privacy-item"><span class="privacy-icon"></span><p>Режим жюри отделяет демонстрационные события от главной метрики. Подсказки выключены в диагностике.</p></div>
+          <div class="privacy-item"><span class="privacy-icon"></span><p>Русский и казахский интерфейсы есть, но казахский контент требует проверки носителем. Реальный школьный пилот ещё не проводился.</p></div>
         </div>
         <p class="source">Это описание текущего MVP, а не обещание полной школьной системы управления данными.</p>
       </div>
@@ -286,22 +295,20 @@
 
     <section class="slide" data-slide="10">
       <div class="content">
-        <div class="kicker">Команда MEms · дорожная карта</div>
-        <h2>Следующий шаг, не завышая готовность</h2>
-        <div class="roadmap">
-          <div class="roadmap-step"><span class="kicker">Сейчас</span><h3>Демо</h3><p>Демо-режим: пять историй и две диагностики открыты сразу; все записи draft, кабинет, PWA и офлайн-маршрут.</p></div>
-          <div class="roadmap-step"><span class="kicker">Дальше</span><h3>Пилот</h3><p>Провести пилот с учителями и учениками, собрать обратную связь и проверить метрики.</p></div>
-          <div class="roadmap-step"><span class="kicker">После пилота</span><h3>Масштаб</h3><p>Расширить банк историй, улучшить контентную модерацию и подготовить школьный контур.</p></div>
+        <div class="kicker">MEms · ITFest 2026</div>
+        <h2>SAUAT отвечает критериям жюри</h2>
+        <div class="jury-grid">
+          <div><b>20</b><span>образовательная ценность</span></div>
+          <div><b>20</b><span>ИИ как партнёр в мышлении</span></div>
+          <div><b>15</b><span>оригинальность</span></div>
+          <div><b>15</b><span>исполнение прототипа</span></div>
+          <div><b>10</b><span>актуальность</span></div>
+          <div><b>10</b><span>этика, данные, доступность</span></div>
+          <div><b>10</b><span>презентация</span></div>
         </div>
-        <div class="criteria">
-          <div><b>20</b><br>понимание проблемы</div>
-          <div><b>25</b><br>решение</div>
-          <div><b>25</b><br>техреализация</div>
-          <div><b>15</b><br>польза и масштаб</div>
-          <div><b>15</b><br>презентация</div>
-        </div>
+        <div class="metric" style="margin-top:3vh"><strong>Следующий честный шаг</strong><span>Провести пилот с учителями и учениками, проверить метрику и пересмотреть казахский контент с носителем. Сейчас это план, а не заявленный результат.</span></div>
         <p class="link-row"><a href="https://tushs328-cmd.github.io/Sauat/">Прототип: tushs328-cmd.github.io/Sauat/</a> · <a href="https://github.com/tushs328-cmd/Sauat">Код: github.com/tushs328-cmd/Sauat</a></p>
-        <p class="source">Критерии жюри указаны в брифе задачи. Пилот остаётся следующим шагом, а не заявленным результатом. Стартовый набор — около 123 КБ gzip.</p>
+        <p class="source">Весы критериев указаны в брифе ITFest 2026. Пилот и образовательный эффект не выдаются за измеренный результат.</p>
       </div>
       <div class="number">10</div>
     </section>
@@ -318,6 +325,7 @@
     (() => {
       const slides = [...document.querySelectorAll('.slide')];
       const counter = document.querySelector('#counter');
+      if (new URLSearchParams(window.location.search).has('print')) document.body.classList.add('print-all');
       let current = 0;
       function show(index) {
         current = (index + slides.length) % slides.length;

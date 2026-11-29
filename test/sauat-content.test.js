@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createManifest } from '../src/content.js';
 import { validateContentDirectory, validateStory } from '../src/content-validator.js';
+import { hintRevealsAnswer } from '../public/js/engine.js';
 
 const fixturePath = path.join(process.cwd(), 'content', 'fixture_test.json');
 const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
@@ -136,4 +137,20 @@ test('diag_entry и diag_exit должны иметь одинаковую по�
   const result = validateContentDirectory(directory);
   assert.equal(result.valid, false);
   assert.match(result.errors.map((error) => error.message).join(' '), /ожидалось t3\/evidence/);
+});
+
+test('подсказки не содержат прямой текст правильного ответа', () => {
+  const contentDir = path.join(process.cwd(), 'content');
+  for (const file of fs.readdirSync(contentDir).filter((name) => name.endsWith('.json') && name !== 'manifest.json')) {
+    const story = JSON.parse(fs.readFileSync(path.join(contentDir, file), 'utf8'));
+    for (const task of story.tasks || []) {
+      for (const hint of task.hints || []) {
+        assert.equal(hintRevealsAnswer(hint, task), false, `${file}/${task.id}/${hint.id} раскрывает правильный ответ`);
+      }
+    }
+  }
+
+  const task = { correctOptionIds: ['a'], options: [{ id: 'a', text: { ru: 'Синий' } }, { id: 'b', text: { ru: 'Красный' } }] };
+  assert.equal(hintRevealsAnswer({ text: { ru: 'Выбери Синий.' } }, task), true);
+  assert.equal(hintRevealsAnswer({ text: { ru: 'Сравни варианты с фрагментом.' } }, task), false);
 });

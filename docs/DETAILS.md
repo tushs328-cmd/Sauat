@@ -69,12 +69,12 @@ python3 -m http.server 4173 --directory dist
 |---|---|---|---|
 | Node-тесты | Репозиторий, текущий `content/` и `src/` | 72 теста, 72 pass, 0 fail | `node --test` |
 | Demo-сборка | 5 practice + 2 diagnostic, fixture исключён | `dist` создан, 7 demo draft stories | `npm run build:demo` |
-| Размер стартового набора | Временный demo `dist`, измерение `scripts/size.mjs` | 123,2 KB gzip; всего 126,3 KB gzip; лимит пройден | `npm run size` и `npm run check:numbers` |
+| Размер стартового набора | Временный demo `dist`, измерение `scripts/size.mjs` | 129,4 KB gzip; всего 132,5 KB gzip; лимит пройден | `npm run size` и `npm run check:numbers` |
 | Static smoke | Demo-манифест, ассеты, относительный Service Worker, localStorage-экспорт | PASS | `node scripts/static-smoke.mjs --include-draft` |
 | Валидатор контента | JSON-истории из `content/*.json` | Exit code 0; эвристические предупреждения не являются ошибками | `npm run validate` |
 | Числовой контракт документов | `docs/DETAILS.md`, README и `docs/sauat/{FORM_COPYPASTE,ONE_PAGER,RELEASE_CANDIDATE}.md` | Скрипт запускается; текущий exit code 0 | `npm run check:numbers` |
 
-Последний запуск `check:numbers` пересчитал видео как `4 992 839 B`, PDF как `266 002 B`, 10 страниц и стартовый набор как `123,2 KB gzip`; весь demo `dist` — `126,3 KB gzip`. Все проверки числового контракта завершились с exit code `0`.
+Последний запуск `check:numbers` пересчитал видео как `4 992 839 B`, PDF как `293 858 B`, 10 страниц и стартовый набор как `129,4 KB gzip`; весь demo `dist` — `126,3 KB gzip`. Все проверки числового контракта завершились с exit code `0`.
 
 ## Честные пределы и ограничения
 

@@ -11,8 +11,22 @@ export function evaluateTask(task, selectedOptionIds, selectedEvidenceIds) {
   return { answerCorrect, evidenceCorrect, complete: answerCorrect && evidenceCorrect, errorType };
 }
 
+function normalizeHintText(value) {
+  return String(value ?? '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+export function hintRevealsAnswer(hint, task) {
+  const hintTexts = Object.values(hint?.text || {}).map(normalizeHintText).filter(Boolean);
+  const correctTexts = (task?.options || [])
+    .filter((option) => (task.correctOptionIds || []).includes(option.id))
+    .flatMap((option) => Object.values(option.text || {}).map(normalizeHintText))
+    .filter(Boolean);
+  return correctTexts.some((answer) => answer.length >= 4 && hintTexts.some((hintText) => hintText.includes(answer)));
+}
+
 export function nextHint(task, usedCount) {
-  return task.hints.find((hint) => hint.level === Math.min(usedCount + 1, 3)) || null;
+  const level = Math.min(usedCount + 1, 3);
+  return (task.hints || []).find((hint) => hint.level === level && !hintRevealsAnswer(hint, task)) || null;
 }
 
 export function taskLabel(task, copy) {

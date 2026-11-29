@@ -22,7 +22,7 @@
 | Файл | Размер, байт | SHA-256 |
 |---|---:|---|
 | `SAUAT_pitch.mp4` (2:37,6; 1280×720; в репозитории `docs/video/`) | 4992839 | `4e84cd8fdee26bbd3cf7010385b50861663170101c1f45685fa8eff8e209905d` |
-| `docs/slides/export/slides.pdf` (10 слайдов) | 266002 | `f83b61ead4ecc99aef6dd78aaedf438e6d52bdc7b19682657c6061f545215948` |
+| `docs/slides/export/slides.pdf` (10 слайдов) | 293858 | `779875a037900d5dd099e681d08f38deba58cecab3e342ce9691573a8ea48086e` |
 
 Каждый файл меньше 20 000 000 байт.
 
