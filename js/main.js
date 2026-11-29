@@ -55,7 +55,6 @@ const icon = (name) => ({ compass: '<svg viewBox="0 0 24 24" aria-hidden="true">
 const practiceStories = () => state.stories.filter((story) => story.kind === 'practice');
 const diagnosticStories = () => state.stories.filter((story) => story.kind === 'diagnostic');
 const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;
-function activeProgress() { return state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress; }
 const activeProgress = () => state.juryMode ? (state.juryProgress ||= { schemaVersion: 1, xp: 0, tasks: {}, completedStories: [], history: [] }) : state.progress;
 const practiceComplete = () => practiceStories().length > 0 && practiceStories().every((story) => activeProgress().completedStories.includes(story.id));
 
