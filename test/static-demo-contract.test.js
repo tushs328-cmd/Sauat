@@ -30,7 +30,9 @@ test('demo build keeps ordinary progression, jury opt-in, relative assets and ve
     assert.match(main, /taskProgress\(activeProgress\(\), state\.story\.id/);
     assert.match(main, /state\.taskIndex \+ 1\}\/\$\{state\.story\.tasks\.length\}/);
     assert.doesNotMatch(main, /state\.story\.sources\.map/);
-    assert.match(main, /<details class="evidence-group"/);
+    assert.match(main, /class="evidence-group"/);
+    assert.match(main, /data-evidence-more/);
+    assert.doesNotMatch(main, /<details class="evidence-group"/);
     assert.doesNotMatch(main, /staticUrl\('assets\/hero_student\.webp'\)/);
     assert.doesNotMatch(serviceWorker, /hero_student\.webp/);
     const manifestOnly = createHash('sha256').update(JSON.stringify(manifest)).digest('hex').slice(0, 12);
