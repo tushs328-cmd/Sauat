@@ -188,6 +188,7 @@ function evidenceGroups(story, selected) {
   return story.documents.map((doc) => `<section class="evidence-group" aria-labelledby="evidence-group-${esc(doc.id)}"><h3 id="evidence-group-${esc(doc.id)}">${esc(text(doc.title) || doc.id.toUpperCase())}</h3><div class="evidence-grid">${doc.segments.map((segment) => `<button class="evidence-choice ${selected.includes(segment.id) ? 'selected' : ''}" data-evidence="${esc(segment.id)}" type="button" aria-pressed="${selected.includes(segment.id)}"><span class="segment-id">${esc(segment.id)}</span><span>${esc(text(segment.text))}</span></button>`).join('')}</div></section>`).join('');
 }
 function errorTypeLabel(type) { return f(type === 'fact_not_found' ? 'errorTypeFactNotFound' : type === 'similar_not_proving' ? 'errorTypeSimilarNotProving' : 'errorTypeConclusionBeyondData'); }
+function reflectionTypeLabel(type) { return t({ evidence: 'reflectionEvidence', connection: 'reflectionConnection', meaning: 'reflectionMeaning' }[type] || 'noData'); }
 function evidenceTrail(task) {
   const selected = new Set(state.selectedEvidence);
   const needed = new Set(task.acceptedEvidenceSets?.[0] || []);
@@ -233,7 +234,10 @@ function eventErrorType(event) {
   if (!event.evidenceCorrect) return 'similar_not_proving';
   return 'conclusion_beyond_data';
 }
-function summarizeEvents(events) {
+function reflectionType(event) {
+  return String(event.eventId || '').match(/^reflect-(evidence|connection|meaning)(?:-|$)/)?.[1] || null;
+}
+export function summarizeEvents(events) {
   const classEvents = events.filter((event) => event.mode !== 'jury');
   const first = classEvents.filter((event) => event.firstTry);
   const skills = Object.fromEntries(['find', 'infer', 'evidence'].map((skill) => { const rows = first.filter((event) => event.skill === skill); const num = rows.filter((event) => event.answerCorrect && (skill === 'find' || event.evidenceCorrect)).length; return [skill, { num, den: rows.length }]; }));
@@ -241,15 +245,30 @@ function summarizeEvents(events) {
   const counts = new Map();
   for (const event of first) { const type = eventErrorType(event); if (type) counts.set(type, (counts.get(type) || 0) + 1); }
   const errorTypes = [...counts.entries()].sort((left, right) => right[1] - left[1]).map(([type, count]) => ({ type, count }));
-  return { totalEvents: classEvents.length, skills, errorTypes, mainMetric: { num: diagnostic.filter((event) => event.answerCorrect && event.evidenceCorrect && event.hintsUsed === 0).length, den: diagnostic.length } };
+  const reflectionEvents = classEvents.map((event) => ({ event, type: reflectionType(event) })).filter(({ type }) => type);
+  const reflectionCounts = new Map();
+  for (const { type } of reflectionEvents) reflectionCounts.set(type, (reflectionCounts.get(type) || 0) + 1);
+  const reflectionTypes = [...reflectionCounts.entries()].sort((left, right) => right[1] - left[1]).map(([type, count]) => ({ type, count }));
+  return {
+    totalEvents: classEvents.length,
+    skills,
+    errorTypes,
+    mainMetric: { num: diagnostic.filter((event) => event.answerCorrect && event.evidenceCorrect && event.hintsUsed === 0).length, den: diagnostic.length },
+    reflection: {
+      total: reflectionEvents.length,
+      types: reflectionTypes
+    }
+  };
 }
 function ratio(metric) { return metric.den ? `${metric.num}/${metric.den}` : t('noData'); }
+function percent(metric) { return metric.den ? `${Math.round((metric.num / metric.den) * 100)}%` : t('noData'); }
 function results() {
   const summary = summarizeEvents(state.teacherEvents);
   const empty = state.teacherEvents.length === 0 ? `<p class="empty-state" role="status">${esc(t('emptyCabinet'))}</p>` : '';
   const errorCards = summary.errorTypes.length ? summary.errorTypes.map(({ type, count }) => `<article class="error-pattern"><span>${esc(f('frequentError'))}</span><strong>${esc(errorTypeLabel(type))}</strong><b>${count}</b></article>`).join('') : `<p class="error-patterns-empty">${esc(f('errorPatternsEmpty'))}</p>`;
   const repeat = summary.errorTypes[0] ? f(summary.errorTypes[0].type === 'fact_not_found' ? 'repeatFact' : summary.errorTypes[0].type === 'similar_not_proving' ? 'repeatEvidence' : 'repeatInference') : f('errorPatternsEmpty');
-  return `<div class="app-shell">${header({ back: true })}<main class="page results-page" id="main"><div class="eyebrow">${esc(t('teacherCabinet'))}</div><h1>${esc(t('results'))}</h1><p class="lead">${esc(t('resultsIntro'))}</p><section class="results-tools"><button class="primary-button" data-action="export" data-testid="export-results" type="button">${esc(t('exportResults'))}</button><button class="secondary-button" data-action="teacher-guide" type="button">${esc(t('teacherGuideLink'))}</button><label class="file-picker" data-testid="import-results"><span>${esc(t('importResults'))}</span><input data-import-files type="file" accept="application/json,.json" multiple></label><p class="import-message" role="status" aria-live="polite">${esc(state.importMessage)}</p></section>${empty}<section class="metric-card"><div class="eyebrow">${esc(t('mainMetric'))}</div><strong>${esc(ratio(summary.mainMetric))}</strong><p>${esc(t('mainMetricHint'))}</p></section><section class="skills-card"><div class="section-heading"><h2>${esc(t('skills'))}</h2><span>${summary.totalEvents} ${esc(t('events'))}</span></div><div class="skill-grid">${[['find', t('find')], ['infer', t('infer')], ['evidence', t('evidence')]].map(([key, label]) => `<article><span>${esc(label)}</span><strong>${esc(ratio(summary.skills[key]))}</strong></article>`).join('')}</div></section><section class="error-patterns"><div class="section-heading"><div><h2>${esc(f('errorPatternsTitle'))}</h2></div></div><div class="error-pattern-grid">${errorCards}</div><div class="lesson-repeat"><strong>${esc(f('repeatOnLesson'))}</strong><p>${esc(repeat)}</p></div></section></main></div>`;
+  const reflectionCards = summary.reflection.types.length ? summary.reflection.types.map(({ type, count }) => `<article><span>${esc(reflectionTypeLabel(type))}</span><strong>${count}/${summary.reflection.total}</strong><small>${esc(percent({ num: count, den: summary.reflection.total }))}</small></article>`).join('') : `<p class="error-patterns-empty">${esc(t('noData'))}</p>`;
+  return `<div class="app-shell">${header({ back: true })}<main class="page results-page" id="main"><div class="eyebrow">${esc(t('teacherCabinet'))}</div><h1>${esc(t('results'))}</h1><p class="lead">${esc(t('resultsIntro'))}</p><section class="results-tools"><button class="primary-button" data-action="export" data-testid="export-results" type="button">${esc(t('exportResults'))}</button><button class="secondary-button" data-action="teacher-guide" type="button">${esc(t('teacherGuideLink'))}</button><label class="file-picker" data-testid="import-results"><span>${esc(t('importResults'))}</span><input data-import-files type="file" accept="application/json,.json" multiple></label><p class="import-message" role="status" aria-live="polite">${esc(state.importMessage)}</p></section>${empty}<section class="metric-card"><div class="eyebrow">${esc(t('mainMetric'))}</div><strong>${esc(ratio(summary.mainMetric))}</strong><p>${esc(t('mainMetricHint'))}</p></section><section class="skills-card"><div class="section-heading"><h2>${esc(t('skills'))}</h2><span>${summary.totalEvents} ${esc(t('events'))}</span></div><div class="skill-grid">${[['find', t('find')], ['infer', t('infer')], ['evidence', t('evidence')]].map(([key, label]) => `<article><span>${esc(label)}</span><strong>${esc(ratio(summary.skills[key]))}</strong></article>`).join('')}</div></section><section class="skills-card reflection-summary"><div class="section-heading"><div><h2>${esc(t('reflectionSummaryTitle'))}</h2><p>${esc(t('reflectionSummaryIntro'))} ${summary.reflection.total} ${esc(t('events'))}.</p></div></div><div class="skill-grid">${reflectionCards}</div></section><section class="error-patterns"><div class="section-heading"><div><h2>${esc(f('errorPatternsTitle'))}</h2></div></div><div class="error-pattern-grid">${errorCards}</div><div class="lesson-repeat"><strong>${esc(f('repeatOnLesson'))}</strong><p>${esc(repeat)}</p></div></section></main></div>`;
 }
 
 function bind() {

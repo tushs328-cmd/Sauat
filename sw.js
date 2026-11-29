@@ -1,6 +1,6 @@
 const ROOT = new URL('./', self.location.href);
 const SAVE_DATA = new URL(self.location.href).searchParams.get('saulatSaveData') === '1';
-const CACHE = `saulat-static-66e8e1cde011-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
+const CACHE = `saulat-static-86cd06faddb3-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
 const at = (value) => new URL(String(value).replace(/^\/+/, ''), ROOT).href;
 const SHELL = [
   '', 'index.html', 'sauat.css', 'manifest.webmanifest', 'sw.js', 'dev/fixture.json',
