@@ -52,6 +52,7 @@ const icon = (name) => ({ compass: '<svg viewBox="0 0 24 24" aria-hidden="true">
 const practiceStories = () => state.stories.filter((story) => story.kind === 'practice');
 const diagnosticStories = () => state.stories.filter((story) => story.kind === 'diagnostic');
 const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;
+const activeProgress = () => state.juryMode ? (state.juryProgress ||= { schemaVersion: 1, xp: 0, tasks: {}, completedStories: [], history: [] }) : state.progress;
 const practiceComplete = () => practiceStories().length > 0 && practiceStories().every((story) => state.progress.completedStories.includes(story.id));
 
 function header({ back = false } = {}) {
@@ -80,7 +81,7 @@ function reviewBanner() {
 }
 function taskTotals(story) {
   const total = story?.tasks?.length || 0;
-  const progress = state.juryMode && state.juryProgress ? state.juryProgress : state.progress;
+  const progress = activeProgress();
   const solved = story?.tasks?.filter((task) => taskProgress(progress, story.id, task.id).solved).length || 0;
   const xp = story?.kind === 'practice' ? story.tasks.reduce((sum, task) => sum + Number(taskProgress(progress, story.id, task.id).xpEarned || 0), 0) : 0;
   return { total, solved, xp };
@@ -88,12 +89,13 @@ function taskTotals(story) {
 function journeyTotals() {
   const stories = practiceStories();
   const tasks = stories.flatMap((story) => (story.tasks || []).map((task) => ({ story, task })));
-  const solved = tasks.filter(({ story, task }) => taskProgress(state.progress, story.id, task.id).solved).length;
-  return { storiesDone: stories.filter((story) => state.progress.completedStories.includes(story.id)).length, storiesTotal: stories.length, tasksDone: solved, tasksTotal: tasks.length, xp: state.progress.xp };
+  const progress = activeProgress();
+  const solved = tasks.filter(({ story, task }) => taskProgress(progress, story.id, task.id).solved).length;
+  return { storiesDone: stories.filter((story) => progress.completedStories.includes(story.id)).length, storiesTotal: stories.length, tasksDone: solved, tasksTotal: tasks.length, xp: progress.xp };
 }
 function storyUnlocked(story) {
   if (!story) return false;
-  if (demoMode || devMode || state.juryMode) return true;
+  if (devMode || state.juryMode) return true;
   if (story.kind === 'practice') {
     const list = practiceStories();
     const index = list.findIndex((item) => item.id === story.id);
@@ -115,7 +117,7 @@ function render() {
   if (state.view === 'reveal') app.querySelector('.sources-card')?.insertAdjacentHTML('beforebegin', storySummaryMarkup());
   bind();
   document.querySelectorAll('.story-image img, .hero-image img, .reveal-image img').forEach((image) => image.addEventListener('error', () => { image.hidden = true; image.parentElement.classList.add('missing'); image.parentElement.querySelector('.story-placeholder')?.removeAttribute('hidden'); }));
-  if (state.view === 'story' || state.view === 'task') saveDraft({ view: state.view, storyId: state.story?.id, taskIndex: state.taskIndex, selectedOptions: state.selectedOptions, selectedEvidence: state.selectedEvidence, feedback: state.feedback, reflectionChoice: state.reflectionChoice, hint: state.hint, mentorState: state.mentorState, mentorSource: state.mentorSource });
+  if (!state.juryMode && (state.view === 'story' || state.view === 'task')) saveDraft({ view: state.view, storyId: state.story?.id, taskIndex: state.taskIndex, selectedOptions: state.selectedOptions, selectedEvidence: state.selectedEvidence, feedback: state.feedback, reflectionChoice: state.reflectionChoice, hint: state.hint, mentorState: state.mentorState, mentorSource: state.mentorSource });
 }
 function armAppHistory() {
   if (historyArmed) return;
@@ -125,7 +127,7 @@ function armAppHistory() {
 }
 
 function storySummaryMarkup() {
-  const progress = state.juryMode && state.juryProgress ? state.juryProgress : state.progress;
+  const progress = activeProgress();
   const evidenceById = new Map(state.story.documents.flatMap((doc) => doc.segments).map((segment) => [segment.id, segment]));
   const rows = state.story.tasks.map((task, index) => {
     const entry = taskProgress(progress, state.story.id, task.id); const evidence = (entry.selectedEvidenceIds || []).map((id) => evidenceById.get(id)).filter(Boolean); const first = entry.firstTry || {};
@@ -203,7 +205,7 @@ function reflectionPrompt() {
   return `<section class="hint-box reflection-prompt" aria-labelledby="reflection-question"><div class="eyebrow">${esc(t('reflectionEyebrow'))}</div><h2 id="reflection-question">${esc(t('reflectionQuestion'))}</h2><p>${esc(t('reflectionIntro'))}</p><div class="reflection-options">${choices.map(([id, key]) => `<button class="secondary-button reflection-option" data-reflection="${id}" type="button">${esc(t(key))}</button>`).join('')}</div></section>`;
 }
 function taskScreen() {
-  const task = state.story.tasks[state.taskIndex]; const diagnostic = state.story.kind === 'diagnostic'; const progress = taskProgress(state.progress, state.story.id, task.id);
+  const task = state.story.tasks[state.taskIndex]; const diagnostic = state.story.kind === 'diagnostic'; const progress = taskProgress(activeProgress(), state.story.id, task.id);
   const feedback = state.feedback ? `<div class="feedback ${state.feedback.complete ? 'success' : state.feedback.answerCorrect ? 'partial' : 'error'}" role="status"><strong>${esc(state.feedback.complete ? t('correct') : state.feedback.answerCorrect ? t('partial') : t('wrong'))}</strong><div class="feedback-grid"><span>${esc(t('answerCorrect'))}: ${state.feedback.answerCorrect ? '✓' : '×'}</span><span>${esc(t('evidenceCorrect'))}: ${state.feedback.evidenceCorrect ? '✓' : task.requireEvidence ? '×' : '—'}</span></div>${state.feedback.firstAttempt ? `<small>${esc(t('firstSaved'))}</small>` : ''}</div>` : '';
   const diagnosis = state.feedback && !state.feedback.complete ? `<div class="error-diagnosis" role="note"><span class="eyebrow">${esc(f('errorDiagnosis'))}</span><strong data-error-type="${esc(state.feedback.errorType || '')}">${esc(errorTypeLabel(state.feedback.errorType))}</strong></div>` : '';
   const explanation = diagnostic && state.feedback ? `<div class="explanation"><span class="eyebrow">${esc(t('explanation'))}</span><p>${esc(text(task.explanation))}</p></div>` : '';
@@ -219,7 +221,7 @@ function reveal() {
   return `<div class="app-shell">${header({ back: true })}<main class="page reveal-page" id="main"><div class="reveal-art">${storyImage(state.story, 'reveal-image')}<div class="reveal-glow"></div><div class="artifact">S</div><div class="confetti confetti-one"></div><div class="confetti confetti-two"></div><div class="confetti confetti-three"></div></div>${reviewBanner(state.story)}<div class="eyebrow">${esc(t('reward'))}</div><h1>${esc(text(state.story.reward.title))}</h1><p class="lead">${esc(text(state.story.reward.text))}</p><div class="reward-stats"><span><strong>+${totals.xp}</strong> XP</span><span><strong>${totals.solved}/${totals.total}</strong> ${esc(t('missions'))}</span></div><section class="sources-card"><div class="eyebrow">${esc(t('sources'))}</div>${state.story.sources.map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noreferrer">${esc(source.title)} <span>↗</span></a>`).join('')}<small>${storyBadge(state.story)} · ${esc(state.story.sources[0]?.accessedAt || '')}</small></section><button class="primary-button wide" data-action="map" type="button">${esc(t('openMap'))} <span aria-hidden="true">→</span></button></main></div>`;
 }
 function diagnosticComplete() {
-  const totals = taskTotals(state.story); const activeProgress = state.juryMode && state.juryProgress ? state.juryProgress : state.progress; const firstAttempts = activeProgress.history.filter((entry) => entry.storyId === state.story.id && entry.firstTry); const correct = firstAttempts.filter((entry) => entry.complete).length;
+  const totals = taskTotals(state.story); const firstAttempts = activeProgress().history.filter((entry) => entry.storyId === state.story.id && entry.firstTry); const correct = firstAttempts.filter((entry) => entry.complete).length;
   return `<div class="app-shell">${header({ back: true })}<main class="page diagnostic-complete" id="main"><div class="completion-mark">✓</div><div class="eyebrow">${esc(t('diagnostic'))}</div><h1>${esc(t('diagnosticFinished'))}</h1><p class="lead">${esc(text(state.story.title))}</p><div class="reward-stats"><span><strong>${correct}/${totals.total}</strong> ${esc(t('correctAnswers'))}</span><span>${esc(t('firstAttemptOnly'))}</span></div><p class="diagnostic-note">${esc(t('diagnosticScoreNote'))}</p><button class="primary-button wide" data-action="map" type="button">${esc(t('openMap'))} <span aria-hidden="true">→</span></button></main></div>`;
 }
 
@@ -287,11 +289,11 @@ async function action(name, storyId) {
   if (name === 'jury-guide') { state.juryGuideStep = 0; state.view = 'jury-guide'; return render(); }
   if (name === 'jury-guide-next') { state.juryGuideStep = (state.juryGuideStep + 1) % JURY_GUIDE_STEPS; return render(); }
   if (name === 'retry') { state.errorMessage = ''; state.offlineState = 'checking'; state.view = 'map'; return init(); }
-  if (name === 'exit-jury') { const next = new URL(location.href); next.searchParams.delete('jury'); history.replaceState(null, '', `${next.pathname}${next.search}${next.hash}`); state.juryMode = false; state.view = 'map'; state.story = heroStory(); return render(); }
+  if (name === 'exit-jury') { const next = new URL(location.href); next.searchParams.delete('jury'); history.replaceState(null, '', `${next.pathname}${next.search}${next.hash}`); state.juryMode = false; state.juryProgress = null; state.view = 'map'; state.story = heroStory(); return render(); }
   if (name === 'export') return downloadResults();
   if (name === 'open-story') { const story = state.stories.find((item) => item.id === storyId); if (!story || !storyUnlocked(story)) return; state.story = story; state.view = 'story'; return render(); }
   if (name === 'story') { state.view = 'story'; state.feedback = null; return render(); }
-  if (name === 'start-tasks') { if (!storyUnlocked(state.story)) return; state.taskIndex = state.story.tasks.findIndex((task) => !taskProgress(state.progress, state.story.id, task.id).solved); if (state.taskIndex < 0) { state.view = state.story.kind === 'diagnostic' ? 'diagnostic-complete' : 'reveal'; return render(); } state.selectedOptions = []; state.selectedEvidence = []; state.feedback = null; state.reflectionChoice = null; state.hint = null; state.mentorState = 'none'; state.mentorSource = 'none'; state.view = 'task'; return render(); }
+  if (name === 'start-tasks') { if (!storyUnlocked(state.story)) return; state.taskIndex = state.story.tasks.findIndex((task) => !taskProgress(activeProgress(), state.story.id, task.id).solved); if (state.taskIndex < 0) { state.view = state.story.kind === 'diagnostic' ? 'diagnostic-complete' : 'reveal'; return render(); } state.selectedOptions = []; state.selectedEvidence = []; state.feedback = null; state.reflectionChoice = null; state.hint = null; state.mentorState = 'none'; state.mentorSource = 'none'; state.view = 'task'; return render(); }
   if (name === 'submit') return submitTask();
   if (name === 'hint') return showHint();
   if (name === 'advance') { if (state.taskIndex === state.story.tasks.length - 1) state.view = state.story.kind === 'diagnostic' ? 'diagnostic-complete' : 'reveal'; else { state.taskIndex += 1; state.selectedOptions = []; state.selectedEvidence = []; state.feedback = null; state.reflectionChoice = null; state.hint = null; state.mentorState = 'none'; state.mentorSource = 'none'; } return render(); }
@@ -299,7 +301,7 @@ async function action(name, storyId) {
 }
 async function submitTask() {
   const task = state.story.tasks[state.taskIndex]; if (state.story.kind === 'diagnostic' && state.feedback) return;
-  const progress = state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress; const result = evaluateTask(task, state.selectedOptions, state.selectedEvidence); const entry = await recordAttempt(progress, state.story, task, result, { persist: !state.juryMode, selectedOptions: state.selectedOptions, selectedEvidence: state.selectedEvidence }); state.feedback = { ...result, firstAttempt: entry.isFirstAttempt }; state.reflectionChoice = null; state.hint = null;
+  const progress = activeProgress(); const result = evaluateTask(task, state.selectedOptions, state.selectedEvidence); const entry = await recordAttempt(progress, state.story, task, result, { persist: !state.juryMode, selectedOptions: state.selectedOptions, selectedEvidence: state.selectedEvidence }); state.feedback = { ...result, firstAttempt: entry.isFirstAttempt }; state.reflectionChoice = null; state.hint = null;
   const event = { eventId: globalThis.crypto?.randomUUID?.() || `event-${Date.now()}-${Math.random().toString(16).slice(2)}`, anonId: await getAnonId(), ts: new Date().toISOString(), contentVersion: state.manifest?.contentVersion || state.story.contentVersion, storyId: state.story.id, taskId: task.id, skill: task.skill, mode: state.juryMode ? 'jury' : state.story.kind, attempt: entry.attempts, answerCorrect: result.answerCorrect, evidenceCorrect: result.evidenceCorrect, errorType: result.errorType, hintsUsed: entry.hintsUsed, firstTry: entry.isFirstAttempt, lang: state.lang, mentorSource: state.story.kind === 'diagnostic' ? 'none' : state.mentorSource };
   await queueEvent(event); flushPendingEvents(); render();
 }
@@ -307,16 +309,16 @@ async function selectReflection(choiceId) {
   const task = state.story?.tasks?.[state.taskIndex];
   if (!task || state.story.kind === 'diagnostic' || !state.feedback || state.feedback.complete || state.reflectionChoice || !['evidence', 'connection', 'meaning'].includes(choiceId)) return;
   state.reflectionChoice = choiceId;
-  const progress = state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress;
+  const progress = activeProgress();
   const entry = taskProgress(progress, state.story.id, task.id);
-  const event = { eventId: `reflect-${choiceId}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`, anonId: await getAnonId(), ts: new Date().toISOString(), contentVersion: state.manifest?.contentVersion || state.story.contentVersion, storyId: state.story.id, taskId: task.id, skill: task.skill, mode: state.story.kind, attempt: Math.max(1, entry.attempts || 1), answerCorrect: state.feedback.answerCorrect, evidenceCorrect: state.feedback.evidenceCorrect, errorType: null, hintsUsed: entry.hintsUsed, firstTry: false, lang: state.lang, mentorSource: 'none' };
+  const event = { eventId: `reflect-${choiceId}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`, anonId: await getAnonId(), ts: new Date().toISOString(), contentVersion: state.manifest?.contentVersion || state.story.contentVersion, storyId: state.story.id, taskId: task.id, skill: task.skill, mode: state.juryMode ? 'jury' : state.story.kind, attempt: Math.max(1, entry.attempts || 1), answerCorrect: state.feedback.answerCorrect, evidenceCorrect: state.feedback.evidenceCorrect, errorType: null, hintsUsed: entry.hintsUsed, firstTry: false, lang: state.lang, mentorSource: 'none' };
   await queueEvent(event);
   flushPendingEvents();
   return showHint();
 }
 async function showHint() {
   if (state.story.kind === 'diagnostic' || !state.feedback || state.feedback.complete || !state.reflectionChoice) return;
-  const progress = state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress; const task = state.story.tasks[state.taskIndex]; const entry = await recordHint(progress, state.story.id, task.id, { persist: !state.juryMode }); const errorProfile = { answerWrong: Boolean(state.feedback && !state.feedback.answerCorrect), evidenceWrong: Boolean(state.feedback && !state.feedback.evidenceCorrect), attempt: entry.attempts || 1, hintsUsed: entry.hintsUsed, lastHintLevel: Math.max(0, entry.hintsUsed - 1) };
+  const progress = activeProgress(); const task = state.story.tasks[state.taskIndex]; const entry = await recordHint(progress, state.story.id, task.id, { persist: !state.juryMode }); const errorProfile = { answerWrong: Boolean(state.feedback && !state.feedback.answerCorrect), evidenceWrong: Boolean(state.feedback && !state.feedback.evidenceCorrect), attempt: entry.attempts || 1, hintsUsed: entry.hintsUsed, lastHintLevel: Math.max(0, entry.hintsUsed - 1) };
   state.mentorSource = 'rules'; state.mentorState = navigator.onLine ? 'rules' : 'offline'; let hint = nextHint(task, entry.hintsUsed - 1);
   if (navigator.onLine) { try { const response = await fetch('/api/mentor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ storyId: state.story.id, taskId: task.id, skill: task.skill, errorProfile, lang: state.lang }), signal: AbortSignal.timeout(3500) }); if (!response.ok) throw new Error(`mentor HTTP ${response.status}`); const result = await response.json(); const remoteHint = task.hints.find((item) => item.id === result.hintId && !hintRevealsAnswer(item, task)); if (remoteHint) hint = remoteHint; if (result.source === 'ai') { state.mentorState = 'ai'; state.mentorSource = 'ai'; } } catch { state.mentorState = 'offline'; } }
   state.hint = hint; render();
@@ -330,7 +332,7 @@ async function importFiles(files) {
 async function init() {
   try {
     state.progress = await loadProgress(); const bundle = await loadContent(); state.manifest = bundle.manifest; state.stories = bundle.stories; state.story = heroStory();
-    const draft = loadDraft(); const draftStory = draft && state.stories.find((story) => story.id === draft.storyId);
+    const draft = state.juryMode ? null : loadDraft(); const draftStory = draft && state.stories.find((story) => story.id === draft.storyId);
     if (draftStory && (draft.view === 'story' || draft.view === 'task')) {
       state.story = draftStory; state.view = draft.view; state.taskIndex = Math.min(Math.max(0, Number(draft.taskIndex) || 0), Math.max(0, draftStory.tasks.length - 1));
       state.selectedOptions = Array.isArray(draft.selectedOptions) ? draft.selectedOptions : []; state.selectedEvidence = Array.isArray(draft.selectedEvidence) ? draft.selectedEvidence : [];
