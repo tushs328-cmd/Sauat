@@ -28,8 +28,8 @@ test('demo build keeps ordinary progression, jury opt-in, relative assets and ve
     assert.doesNotMatch(main, /if \(demoMode \|\| devMode \|\| state\.juryMode\)/);
     assert.match(main, /if \(devMode \|\| state\.juryMode\) return true/);
     assert.match(main, /taskProgress\(activeProgress\(\), state\.story\.id/);
-    assert.match(main, /staticUrl\('assets\/hero_student\.webp'\)/);
-    assert.match(serviceWorker, /assets\/hero_student\.webp/);
+    assert.doesNotMatch(main, /staticUrl\('assets\/hero_student\.webp'\)/);
+    assert.doesNotMatch(serviceWorker, /hero_student\.webp/);
     const manifestOnly = createHash('sha256').update(JSON.stringify(manifest)).digest('hex').slice(0, 12);
     assert.doesNotMatch(serviceWorker, new RegExp(`saulat-static-${manifestOnly}-`));
 

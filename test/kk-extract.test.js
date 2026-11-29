@@ -22,7 +22,7 @@ test('kk-extract создаёт лист с полями минимальной 
     assert.match(storyMarkdown, /\| title \| ТЕСТОВЫЙ ФРАГМЕНТ: Бумажный мост \| ТЕСТТІК ҮЗІНДІ: Қағаз көпір \|/);
     assert.match(storyMarkdown, /\| tasks\[t1\]\.question \| Какой цвет моста прямо назван в тексте\? \| Мәтінде көпірдің түсі қандай деп жазылған\? \|/);
     assert.match(storyMarkdown, /\| tasks\[t1\]\.options\[a\]\.text \| Синий \| Көк \|/);
-    assert.match(fs.readFileSync(interfaceFile, 'utf8'), /\| heroTitle \| Читай историю\. Докажи ответ текстом\. \| Оқиғаны оқы\. Жауабыңды мәтінмен дәлелде\. \|/);
+    assert.match(fs.readFileSync(interfaceFile, 'utf8'), /\| heroTitle \| Читай\. Доказывай\. \| Оқы\. Дәлелде\. \|/);
   } finally {
     fs.rmSync(output, { recursive: true, force: true });
   }

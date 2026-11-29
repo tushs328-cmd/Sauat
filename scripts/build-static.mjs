@@ -62,13 +62,13 @@ function entryUrl(entry) { return String(entry.file).startsWith('dev/') ? \`/\${
 export function manifestUrls(manifest) {
   const stories = (manifest?.stories || []).flatMap((entry) => [
     entryUrl(entry),
-    ...(entry.assets || []).map((asset) => \`/\${String(asset).replace(/^\\/+/, '')}\`)
+    // Story images are not part of the reading shell or the offline package.
   ]);
   return [...new Set([
     '/', '/index.html', '/sauat.css', '/manifest.webmanifest', '/sw.js', '/content/manifest.json',
     '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js',
     '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js', '/js/jury-guide.js', '/dev/fixture.json',
-    '/icons/icon-192.svg', '/icons/icon-512.svg', '/assets/hero_student.webp', ...stories
+    '/icons/icon-192.svg', '/icons/icon-512.svg', ...stories
   ])].map(resolveStaticUrl);
 }
 
@@ -95,8 +95,7 @@ const at = (value) => new URL(String(value).replace(/^\\/+/, ''), ROOT).href;
 const SHELL = [
   '', 'index.html', 'sauat.css', 'manifest.webmanifest', 'sw.js', 'dev/fixture.json',
   'js/main.js', 'js/content.js', 'js/engine.js', 'js/storage.js', 'js/offline.js', 'js/about-mentor.js',
-  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'icons/icon-192.svg', 'icons/icon-512.svg',
-  'assets/hero_student.webp'
+  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'icons/icon-192.svg', 'icons/icon-512.svg'
 ];
 
 function safeRelative(value) {
@@ -255,7 +254,6 @@ write(path.join(distRoot, 'js', 'offline.js'), staticOfflineModule(offline));
 let main = fs.readFileSync(path.join(publicRoot, 'js', 'main.js'), 'utf8');
 main = `globalThis.__SAULAT_STATIC__ = true;\nconst STATIC_BASE = new URL('../', import.meta.url);\nconst staticUrl = (value) => new URL(String(value).replace(/^\\/+/, ''), STATIC_BASE).href;\n${main}`;
 main = main.replace("? `/${file}` : file", "? staticUrl(file) : file");
-main = main.replace('src="/assets/hero_student.webp"', "src=\"${staticUrl('assets/hero_student.webp')}\"");
 main = main.replace('if (demoMode || devMode || state.juryMode) return true;', 'if (devMode || state.juryMode) return true;');
 main = main.replace('const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;', "const heroStory = () => practiceStories()[0] || diagnosticStories()[0] || state.story;\nfunction activeProgress() { return state.juryMode ? (state.juryProgress ||= structuredClone(state.progress)) : state.progress; }");
 main = main.replaceAll('const progress = state.juryMode && state.juryProgress ? state.juryProgress : state.progress;', 'const progress = activeProgress();');
