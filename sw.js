@@ -1,12 +1,11 @@
 const ROOT = new URL('./', self.location.href);
 const SAVE_DATA = new URL(self.location.href).searchParams.get('saulatSaveData') === '1';
-const CACHE = `saulat-static-86cd06faddb3-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
+const CACHE = `saulat-static-e0860ef6ef80-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
 const at = (value) => new URL(String(value).replace(/^\/+/, ''), ROOT).href;
 const SHELL = [
   '', 'index.html', 'sauat.css', 'manifest.webmanifest', 'sw.js', 'dev/fixture.json',
   'js/main.js', 'js/content.js', 'js/engine.js', 'js/storage.js', 'js/offline.js', 'js/about-mentor.js',
-  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'icons/icon-192.svg', 'icons/icon-512.svg',
-  'assets/hero_student.webp'
+  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'icons/icon-192.svg', 'icons/icon-512.svg'
 ];
 
 function safeRelative(value) {

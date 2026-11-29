@@ -16,13 +16,13 @@ function entryUrl(entry) { return String(entry.file).startsWith('dev/') ? `/${en
 export function manifestUrls(manifest) {
   const stories = (manifest?.stories || []).flatMap((entry) => [
     entryUrl(entry),
-    ...(entry.assets || []).map((asset) => `/${String(asset).replace(/^\/+/, '')}`)
+    // Story images are not part of the reading shell or the offline package.
   ]);
   return [...new Set([
     '/', '/index.html', '/sauat.css', '/manifest.webmanifest', '/sw.js', '/content/manifest.json',
     '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js',
     '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js', '/js/jury-guide.js', '/dev/fixture.json',
-    '/icons/icon-192.svg', '/icons/icon-512.svg', '/assets/hero_student.webp', ...stories
+    '/icons/icon-192.svg', '/icons/icon-512.svg', ...stories
   ])].map(resolveStaticUrl);
 }
 
