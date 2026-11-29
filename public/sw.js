@@ -1,7 +1,7 @@
 const CACHE = 'saulat-shell-v1-offline-v4';
 const SHELL = [
   '/', '/index.html', '/sauat.css', '/manifest.webmanifest', '/sw.js', '/dev/fixture.json', '/icons/icon-192.svg', '/icons/icon-512.svg',
-  '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js', '/js/jury-guide.js', '/assets/hero_student.webp',
+  '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js', '/js/jury-guide.js',
   '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js'
 ];
 
@@ -13,7 +13,7 @@ async function precachePlan() {
   } catch { /* fixture fallback keeps the development shell installable */ }
   const stories = (manifest.stories || []).flatMap((entry) => [
     String(entry.file).startsWith('dev/') ? `/${entry.file}` : `/content/${entry.file}`,
-    ...(entry.assets || []).map((asset) => `/${String(asset).replace(/^\/+/, '')}`)
+    // Story images stay in source data for compatibility, but are not part of the offline shell.
   ]);
   return { manifest, urls: [...new Set([...SHELL, ...stories])] };
 }

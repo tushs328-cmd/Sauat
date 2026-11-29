@@ -9,10 +9,7 @@ const devMode = new URLSearchParams(location.search).get('dev') === '1';
 function entryUrl(entry) { return String(entry.file).startsWith('dev/') ? `/${entry.file}` : `/content/${entry.file}`; }
 
 export function manifestUrls(manifest) {
-  const stories = (manifest?.stories || []).flatMap((entry) => [
-    entryUrl(entry),
-    ...(entry.assets || []).map((asset) => `/${String(asset).replace(/^\/+/, '')}`)
-  ]);
+  const stories = (manifest?.stories || []).map((entry) => entryUrl(entry));
   return [...new Set([
     '/', '/index.html', '/sauat.css', '/manifest.webmanifest', '/sw.js', '/content/manifest.json',
     '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js', '/js/jury-guide.js',
