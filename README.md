@@ -16,7 +16,7 @@ SAUAT — двуязычный offline-first PWA для тренировки ф�
 
 ## Главный результат
 
-**124 КБ gzip · 7 историй · офлайн после первой загрузки**
+**129 КБ gzip · 7 историй · офлайн после первой загрузки**
 
 Демо включает 5 practice-историй и 2 диагностические истории. Все записи имеют статус `draft`: это проверяемый конкурсный прототип, а не результат педагогического пилота.
 
@@ -59,11 +59,11 @@ python -m http.server 4173 --directory dist
 
 | Число | Команда / подтверждение |
 |---:|---|
-| `72/72` | `npm test` — 72 теста прошли, 0 ошибок |
+| `74/74` | `npm test` — 74 теста прошли, 0 ошибок |
 | `0` | `npm run validate` — контент валиден; эвристические предупреждения о длине вариантов не скрыты |
 | `7` | `npm run build:demo` — demo-сборка содержит 7 draft-историй |
 | `5 + 2` | `node scripts/static-smoke.mjs --include-draft` — 5 practice и 2 diagnostic, assets, Service Worker, offline rules и export guards |
-| `124 КБ gzip` | Зафиксировано в clean-copy jury smoke: [`FINAL_JURY_PASS.md`](docs/sauat/reports/FINAL_JURY_PASS.md) |
+| `129 КБ gzip` | Зафиксировано в clean-copy jury smoke: [`FINAL_JURY_PASS.md`](docs/sauat/reports/FINAL_JURY_PASS.md) |
 
 ## Роль ИИ — честно
 
