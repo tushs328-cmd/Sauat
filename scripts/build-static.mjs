@@ -196,7 +196,7 @@ function staticStorageModule(source) {
   transformed = replaceRequired(
     transformed,
     /const\s+EVENTS_KEY\s*=\s*['"]saulat-events-v1['"]\s*;/,
-    "const EVENTS_KEY = 'saulat-events-v1';\nconst STATIC_BUILD = globalThis.__SAULAT_STATIC__ === true;\nconst STATIC_EVENT_LIMIT = 500;\nfunction readStaticEvents() {\n  try {\n    const value = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]');\n    return Array.isArray(value) ? value.slice(-STATIC_EVENT_LIMIT) : [];\n  } catch {\n    try { localStorage.removeItem(EVENTS_KEY); } catch { /* storage is unavailable */ }\n    return [];\n  }\n}\nfunction writeStaticEvents(events) {\n  try { localStorage.setItem(EVENTS_KEY, JSON.stringify(events.slice(-STATIC_EVENT_LIMIT))); } catch { /* quota or disabled storage */ }\n}",
+    "const EVENTS_KEY = 'saulat-events-v1';\nconst STATIC_BUILD = globalThis.__SAULAT_STATIC__ === true;\nconst STATIC_EVENT_LIMIT = 500;\nfunction readStaticEvents() {\n  try {\n    const value = JSON.parse(readStorage(EVENTS_KEY) || '[]');\n    return Array.isArray(value) ? value.slice(-STATIC_EVENT_LIMIT) : [];\n  } catch {\n    removeStorage(EVENTS_KEY);\n    return [];\n  }\n}\nfunction writeStaticEvents(events) {\n  const value = JSON.stringify(events.slice(-STATIC_EVENT_LIMIT));\n  try { localStorage.setItem(EVENTS_KEY, value); } catch { /* storage is unavailable */ }\n  writeStorage(EVENTS_KEY, value);\n}",
     'storage constants'
   );
   transformed = replaceRequired(
@@ -214,7 +214,7 @@ function staticStorageModule(source) {
   transformed = replaceRequired(
     transformed,
     /(export\s+async\s+function\s+importTeacherEvents\s*\(\s*payload\s*\)\s*\{\s*const\s+incoming\s*=\s*extractEvents\(payload\);)/,
-    (match) => match + "\n  if (incoming.length > 500) throw new Error('Файл содержит более 500 событий.');\n  if (new TextEncoder().encode(JSON.stringify(incoming)).length > 2 * 1024 * 1024) throw new Error('Файл событий больше 2 МБ.');",
+    (match) => match + "\n  if (!Array.isArray(incoming)) throw new Error('Файл отклонён: нет событий.');\n  if (incoming.length > 500) throw new Error('Файл содержит более 500 событий.');\n  if (new TextEncoder().encode(JSON.stringify(incoming)).length > 2 * 1024 * 1024) throw new Error('Файл событий больше 2 МБ.');",
     'storage importTeacherEvents'
   );
   transformed = replaceRequired(

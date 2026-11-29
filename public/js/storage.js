@@ -7,11 +7,39 @@ const ONBOARDING_KEY = 'saulat-onboarded';
 const EVENTS_KEY = 'saulat-events-v1';
 const DRAFT_KEY = 'saulat-draft-v1';
 const ERROR_TYPES = ['fact_not_found', 'similar_not_proving', 'conclusion_beyond_data'];
+const memoryStorage = new Map();
+
+function readStorage(key) {
+  try {
+    const value = globalThis.localStorage?.getItem(key);
+    return value ?? memoryStorage.get(key) ?? null;
+  } catch {
+    return memoryStorage.get(key) ?? null;
+  }
+}
+
+function writeStorage(key, value) {
+  const text = String(value);
+  memoryStorage.set(key, text);
+  try { globalThis.localStorage?.setItem(key, text); } catch { /* storage is unavailable */ }
+}
+
+function removeStorage(key) {
+  memoryStorage.delete(key);
+  try { globalThis.localStorage?.removeItem(key); } catch { /* storage is unavailable */ }
+}
+
+function readQueuedEvents() {
+  try {
+    const value = JSON.parse(readStorage(EVENTS_KEY) || '[]');
+    return Array.isArray(value) ? value : [];
+  } catch { return []; }
+}
 
 function blank() { return { schemaVersion: 1, xp: 0, tasks: {}, completedStories: [], history: [] }; }
 function localProgress() {
   try {
-    const value = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+    const value = JSON.parse(readStorage(PROGRESS_KEY) || 'null');
     return value && value.schemaVersion === 1 ? { ...blank(), ...value } : blank();
   } catch { return blank(); }
 }
@@ -63,40 +91,40 @@ export async function loadProgress() {
     if (stored?.value) return { ...blank(), ...stored.value };
     const migrated = localProgress();
     await idbPut('progress', { key: 'state', value: migrated });
-    localStorage.removeItem(PROGRESS_KEY);
+    removeStorage(PROGRESS_KEY);
     return migrated;
   } catch { return localProgress(); }
 }
 
 export async function saveProgress(progress) {
-  try { await idbPut('progress', { key: 'state', value: progress }); localStorage.removeItem(PROGRESS_KEY); }
-  catch { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
+  try { await idbPut('progress', { key: 'state', value: progress }); removeStorage(PROGRESS_KEY); }
+  catch { writeStorage(PROGRESS_KEY, JSON.stringify(progress)); }
 }
 
 export function loadLanguage() {
-  const stored = localStorage.getItem(LANG_KEY);
+  const stored = readStorage(LANG_KEY);
   if (stored === 'kk' || stored === 'ru') return stored;
   return String(globalThis.navigator?.language || '').toLowerCase().startsWith('kk') ? 'kk' : 'ru';
 }
-export function saveLanguage(lang) { localStorage.setItem(LANG_KEY, lang); }
+export function saveLanguage(lang) { writeStorage(LANG_KEY, lang); }
 export function loadTheme() {
-  const stored = localStorage.getItem(THEME_KEY);
+  const stored = readStorage(THEME_KEY);
   if (stored === 'dark' || stored === 'light') return stored;
   return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
-export function saveTheme(theme) { localStorage.setItem(THEME_KEY, theme === 'dark' ? 'dark' : 'light'); }
-export function hasOnboarded() { return localStorage.getItem(ONBOARDING_KEY) === '1'; }
-export function finishOnboarding() { localStorage.setItem(ONBOARDING_KEY, '1'); }
+export function saveTheme(theme) { writeStorage(THEME_KEY, theme === 'dark' ? 'dark' : 'light'); }
+export function hasOnboarded() { return readStorage(ONBOARDING_KEY) === '1'; }
+export function finishOnboarding() { writeStorage(ONBOARDING_KEY, '1'); }
 export function loadDraft() {
   try {
-    const value = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    const value = JSON.parse(readStorage(DRAFT_KEY) || 'null');
     return value && value.schemaVersion === 1 ? value : null;
   } catch { return null; }
 }
 export function saveDraft(draft) {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ schemaVersion: 1, ...draft })); } catch { /* draft is best effort */ }
+  try { writeStorage(DRAFT_KEY, JSON.stringify({ schemaVersion: 1, ...draft })); } catch { /* draft is best effort */ }
 }
-export function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
+export function clearDraft() { removeStorage(DRAFT_KEY); }
 
 export function taskProgress(progress, storyId, taskId) {
   return progress.tasks[`${storyId}:${taskId}`] || { attempts: 0, hintsUsed: 0, firstTry: null, xpAwarded: false, xpEarned: 0, solved: false };
@@ -140,8 +168,8 @@ export async function getAnonId() {
 export async function queueEvent(event) {
   try { await idbPut('events', event); await idbPut('eventArchive', event); }
   catch {
-    const events = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]');
-    if (!events.some((item) => item.eventId === event.eventId)) localStorage.setItem(EVENTS_KEY, JSON.stringify([...events, event]));
+    const events = readQueuedEvents();
+    if (!events.some((item) => item.eventId === event.eventId)) writeStorage(EVENTS_KEY, JSON.stringify([...events, event]));
   }
 }
 
@@ -152,7 +180,7 @@ export async function exportEvents() {
     const byId = new Map([...archived, ...pending].map((event) => [event.eventId, event]));
     return [...byId.values()].sort((left, right) => String(left.ts).localeCompare(String(right.ts)));
   } catch {
-    try { return JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]'); } catch { return []; }
+    return readQueuedEvents();
   }
 }
 
@@ -180,7 +208,7 @@ export async function loadTeacherEvents() {
 
 export async function importTeacherEvents(payload) {
   const incoming = extractEvents(payload);
-  if (!incoming) throw new Error('Файл должен содержать массив events.');
+  if (!Array.isArray(incoming)) throw new Error('Файл отклонён: нет событий.');
   if (incoming.some((event) => !validEvent(event))) throw new Error('Файл содержит повреждённое или несовместимое событие.');
   const existing = new Set((await loadTeacherEvents()).map((event) => event.eventId));
   const batch = new Set();
@@ -198,7 +226,7 @@ export async function importTeacherEvents(payload) {
 export async function flushEvents() {
   if (!navigator.onLine) return { sent: 0 };
   let events;
-  try { events = await idbAll('events'); } catch { events = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]'); }
+  try { events = await idbAll('events'); } catch { events = readQueuedEvents(); }
   if (!events.length) return { sent: 0 };
   // Старый сервер принимает прежнюю схему; расширенное событие остаётся в локальном архиве
   // и экспортируется учителю, а в telemetry отправляется совместимое представление.
@@ -207,7 +235,7 @@ export async function flushEvents() {
   if (!response.ok) throw new Error(`events HTTP ${response.status}`);
   if (response.headers.get('x-saulat-offline') === '1') throw new Error('events deferred while offline');
   for (const event of batch) { try { await idbDelete('events', event.eventId); } catch { /* local fallback is best effort */ } }
-  localStorage.removeItem(EVENTS_KEY);
+  removeStorage(EVENTS_KEY);
   return response.json();
 }
 
@@ -215,6 +243,6 @@ export async function resetProgress() {
   try { await idbDelete('progress', 'state'); } catch { /* fallback below */ }
   try { const events = await idbAll('events'); for (const event of events) await idbDelete('events', event.eventId); } catch { /* fallback below */ }
   try { const events = await idbAll('eventArchive'); for (const event of events) await idbDelete('eventArchive', event.eventId); } catch { /* fallback below */ }
-  localStorage.removeItem(PROGRESS_KEY); localStorage.removeItem(EVENTS_KEY); localStorage.removeItem(ONBOARDING_KEY);
+  removeStorage(PROGRESS_KEY); removeStorage(EVENTS_KEY); removeStorage(ONBOARDING_KEY);
   clearDraft();
 }
