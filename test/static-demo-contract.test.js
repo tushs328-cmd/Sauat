@@ -28,6 +28,9 @@ test('demo build keeps ordinary progression, jury opt-in, relative assets and ve
     assert.doesNotMatch(main, /if \(demoMode \|\| devMode \|\| state\.juryMode\)/);
     assert.match(main, /if \(devMode \|\| state\.juryMode\) return true/);
     assert.match(main, /taskProgress\(activeProgress\(\), state\.story\.id/);
+    assert.match(main, /state\.taskIndex \+ 1\}\/\$\{state\.story\.tasks\.length\}/);
+    assert.doesNotMatch(main, /state\.story\.sources\.map/);
+    assert.match(main, /<details class="evidence-group"/);
     assert.match(main, /staticUrl\('assets\/hero_student\.webp'\)/);
     assert.match(serviceWorker, /assets\/hero_student\.webp/);
     const manifestOnly = createHash('sha256').update(JSON.stringify(manifest)).digest('hex').slice(0, 12);
@@ -48,6 +51,19 @@ test('demo build keeps ordinary progression, jury opt-in, relative assets and ve
     ]);
     assert.deepEqual(summary.reflection.types, [{ type: 'evidence', count: 2 }, { type: 'meaning', count: 1 }, { type: 'connection', count: 1 }]);
     assert.equal(summary.reflection.total, 4);
+
+    const helperStart = main.indexOf('function isSourceLikeTitle');
+    const helperEnd = main.indexOf('\nfunction onboarding', helperStart);
+    const { groupEvidenceByDocument, storyResultSummary, storyResultText } = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(main.slice(helperStart, helperEnd))}`);
+    const groups = groupEvidenceByDocument([
+      { title: { ru: 'Досье раскопок' }, segments: [{ id: 'e1' }] },
+      { title: { ru: 'Портал «Қазақстан тарихы»' }, segments: [{ id: 'e2' }] }
+    ]);
+    assert.deepEqual(groups.map((group) => group.label), ['Досье раскопок', 'Документ 2']);
+    const story = { id: 'demo', tasks: [{ id: 't1', skill: 'find' }, { id: 't2', skill: 'infer' }, { id: 't3', skill: 'evidence' }] };
+    const progress = { tasks: { 'demo:t1': { firstTry: { complete: true } }, 'demo:t2': { firstTry: { complete: false } }, 'demo:t3': { firstTry: { complete: true } } } };
+    assert.deepEqual(storyResultSummary(story, progress), { found: 2, total: 3, repeatSkills: ['infer'] });
+    assert.equal(storyResultText(story, progress, 'ru'), 'Ты нашёл 2 из 3 с первой попытки');
   } finally {
     fs.rmSync(output, { recursive: true, force: true });
   }
