@@ -2,7 +2,7 @@
 
 Этот файл содержит тексты для вставки в форму. Публичный прототип и код проверены
 27.11.2026 с чистого клиента без входа: прототип — https://tushs328-cmd.github.io/Sauat/ (режим жюри: https://tushs328-cmd.github.io/Sauat/?jury=1), код — https://github.com/tushs328-cmd/Sauat.
-Видеопитч — файл `SAUAT_pitch.mp4` (2:37, 4992839 байт), лежит в репозитории: https://github.com/tushs328-cmd/Sauat/blob/main/docs/video/SAUAT_pitch.mp4; презентация — `docs/slides/export/slides.pdf` (236506 байт, SHA-256 `d9c3abf05f317d5f3ff5ed950660369a50ce710d4b8a21149aa50f3078fd4806`).
+Видеопитч — файл `SAUAT_pitch.mp4` (2:37, 4992839 байт), лежит в репозитории: https://github.com/tushs328-cmd/Sauat/blob/main/docs/video/SAUAT_pitch.mp4; презентация — `docs/slides/export/slides.pdf` (236648 байт, SHA-256 `acd7f8d0e20dcc451185e7377bb2d9e5d24dac27925de9979b4aa41f1d86d197`).
 В текущем demo-манифесте — 5 practice и 2 diagnostic истории; все семь имеют
 `reviewStatus: draft` и доступны в режиме жюри `?jury=1`.
 

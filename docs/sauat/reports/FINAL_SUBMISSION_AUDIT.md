@@ -24,7 +24,7 @@
 - `npm run validate`: exit 0, контент валиден; выданы 2 предупреждения о длине правильного варианта ответа.
 - `npm run size`: exit 0; текущий `dist` — 20 файлов, 204.1 KB raw и 90.7 KB gzip; стартовый набор — 193.4 KB raw и 87.6 KB gzip. Это не вес семиисторичной demo-сборки: текущий `dist/content/manifest.json` содержит `stories: []`, поэтому этот размер нельзя выдавать за финальный demo-weight.
 - `docs/video/SAUAT_pitch.mp4`: существует, **4 992 839 байт**, `ffprobe` — **157.6 с (2:37.6)**; лимит 3:00 и 20 000 000 байт соблюдён.
-- `docs/slides/export/slides.pdf`: существует, **236 721 байт**, SHA-256 `d9c3abf05f317d5f3ff5ed950660369a50ce710d4b8a21149aa50f3078fd4806`, `pdfinfo` — **10 страниц**, 1152×648 pt.
+- `docs/slides/export/slides.pdf`: существует, **236 721 байт**, SHA-256 `acd7f8d0e20dcc451185e7377bb2d9e5d24dac27925de9979b4aa41f1d86d197`, `pdfinfo` — **10 страниц**, 1152×648 pt.
 
 ## Ссылки
 

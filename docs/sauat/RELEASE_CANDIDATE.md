@@ -11,7 +11,7 @@
 - Отдельные SHA-256 файлов live URL и чистой `build:demo` совпали для 27/27 файлов; составной хэш списка не используется.
 
 ## Проверки на чистой копии `git archive HEAD`
-- `npm test`: 80/80, 0 ошибок.
+- `npm test`: 83/83, 0 ошибок.
 - `npm run validate`: 0 ошибок (предупреждения эвристики длины вариантов).
 - `npm run build:demo`: 7 историй (5 practice + 2 diagnostic).
 - `node scripts/static-smoke.mjs --include-draft`: PASS.
@@ -22,7 +22,7 @@
 | Файл | Размер, байт | SHA-256 |
 |---|---:|---|
 | `SAUAT_pitch.mp4` (2:37,6; 1280×720; в репозитории `docs/video/`) | 4992839 | `4e84cd8fdee26bbd3cf7010385b50861663170101c1f45685fa8eff8e209905d` |
-| `docs/slides/export/slides.pdf` (10 слайдов) | 236506 | `d9c3abf05f317d5f3ff5ed950660369a50ce710d4b8a21149aa50f3078fd4806` |
+| `docs/slides/export/slides.pdf` (10 слайдов) | 236648 | `acd7f8d0e20dcc451185e7377bb2d9e5d24dac27925de9979b4aa41f1d86d197` |
 
 Каждый файл меньше 20 000 000 байт.
 
