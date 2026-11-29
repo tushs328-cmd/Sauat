@@ -1,6 +1,6 @@
 const ROOT = new URL('./', self.location.href);
 const SAVE_DATA = new URL(self.location.href).searchParams.get('saulatSaveData') === '1';
-const CACHE = `saulat-static-ef3dcc075ad7-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
+const CACHE = `saulat-static-20261129c-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
 const at = (value) => new URL(String(value).replace(/^\/+/, ''), ROOT).href;
 const SHELL = [
   '', 'index.html', 'sauat.css', 'manifest.webmanifest', 'sw.js', 'dev/fixture.json',
@@ -61,9 +61,20 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request));
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-    const copy = response.clone();
-    caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-    return response;
-  }).catch(() => event.request.mode === 'navigate' ? caches.match(at(''), { ignoreSearch: true }).then((fallback) => fallback || caches.match(at('index.html'))) : Response.error())));
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
+    const networkFirst = event.request.mode === 'navigate' || ['style', 'script', 'worker'].includes(event.request.destination);
+    if (!networkFirst && cached) return cached;
+    try {
+      const response = await fetch(event.request);
+      if (response.ok) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy)));
+      }
+      return response;
+    } catch {
+      if (cached) return cached;
+      return event.request.mode === 'navigate' ? (await caches.match(at(''), { ignoreSearch: true })) || caches.match(at('index.html')) : Response.error();
+    }
+  })());
 });
