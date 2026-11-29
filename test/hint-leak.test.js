@@ -34,6 +34,11 @@ function answerKeywords(task, language) {
     .filter((word) => word.length >= 5 && !questionWords.has(word) && !commonWords.has(word));
 }
 
+function evidenceReferences(value) {
+  return [...String(value ?? '').matchAll(/(?<![\p{L}\p{N}_])e\d+(?![\p{L}\p{N}_])/giu)]
+    .map((match) => match[0].toLowerCase());
+}
+
 test('подсказки не раскрывают полный ответ и значимые слова правильного варианта', () => {
   const files = fs.readdirSync(contentDir)
     .filter((file) => file.endsWith('.json') && file !== 'manifest.json')
@@ -51,6 +56,22 @@ test('подсказки не раскрывают полный ответ и з
         assert.equal(hintRevealsAnswer(hint, task), false, `${location} раскрывает полный текст ответа`);
 
         for (const language of languages) {
+          const references = evidenceReferences(hint.text?.[language]);
+          if (hint.level === 1) {
+            assert.equal(references.length, 0, `${location}/${language} уровень 1 называет фрагмент`);
+          }
+          if (hint.level === 2) {
+            assert.ok(references.length <= 1, `${location}/${language} уровень 2 называет больше одного фрагмента`);
+            for (const evidenceSet of task.acceptedEvidenceSets || []) {
+              const namesAllAccepted = evidenceSet.length > 0
+                && evidenceSet.every((evidenceId) => references.includes(evidenceId.toLowerCase()));
+              assert.equal(
+                namesAllAccepted,
+                false,
+                `${location}/${language} уровень 2 называет все правильные фрагменты набора ${evidenceSet.join(', ')}`
+              );
+            }
+          }
           const hintWords = words(hint.text?.[language]);
           for (const keyword of keywordsByLanguage[language]) {
             assert.equal(
