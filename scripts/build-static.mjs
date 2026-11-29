@@ -151,11 +151,22 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request));
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-    const copy = response.clone();
-    caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-    return response;
-  }).catch(() => event.request.mode === 'navigate' ? caches.match(at(''), { ignoreSearch: true }).then((fallback) => fallback || caches.match(at('index.html'))) : Response.error())));
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
+    const networkFirst = event.request.mode === 'navigate' || ['style', 'script', 'worker'].includes(event.request.destination);
+    if (!networkFirst && cached) return cached;
+    try {
+      const response = await fetch(event.request);
+      if (response.ok) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy)));
+      }
+      return response;
+    } catch {
+      if (cached) return cached;
+      return event.request.mode === 'navigate' ? (await caches.match(at(''), { ignoreSearch: true })) || caches.match(at('index.html')) : Response.error();
+    }
+  })());
 });
 `;
 }
