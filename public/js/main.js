@@ -19,7 +19,7 @@ function saveFontSize(size) { try { localStorage.setItem(FONT_SIZE_KEY, size ===
 const state = {
   lang: loadLanguage(), theme: loadTheme(), fontSize: loadFontSize(), view: 'map', stories: [], story: null, manifest: null,
   taskIndex: 0, selectedOptions: [], selectedEvidence: [], feedback: null, reflectionChoice: null, hint: null, mentorState: 'none', mentorSource: 'none', juryGuideStep: 0,
-  proofSelection: { claim: null, quote: null, conclusion: null }, proofMatched: [], proofFeedback: null,
+  proofSelection: { quote: null, conclusion: null }, proofMatched: [], proofFeedback: null,
   progress: { schemaVersion: 1, xp: 0, tasks: {}, completedStories: [], history: [] }, juryProgress: null, teacherEvents: [], importMessage: '', errorMessage: '', offlineReady: false, offlineState: 'checking', juryMode: params.get('jury') === '1', demoMode
 };
 const app = document.querySelector('#app');
@@ -61,8 +61,8 @@ function header({ back = false } = {}) {
   const offlineLabel = state.offlineReady ? t('offlineReady') : state.offlineState === 'error' ? t('offlineNotReady') : t('offlineChecking');
   const nextThemeLabel = state.theme === 'dark' ? t('themeLight') : t('themeDark');
   const themeIcon = state.theme === 'dark' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.3A8.5 8.5 0 0 1 8.7 3.5 8.5 8.5 0 1 0 20.5 15.3Z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-  const modeCorner = state.juryMode ? `<div class="mode-corner" aria-label="${esc(t('juryMode'))}"><span class="demo-badge">${esc(t('demoMode'))}</span><span class="jury-badge">${esc(t('juryMode'))}</span></div>` : '';
-  const languageCode = state.lang === 'ru' ? 'ҚАЗ' : 'РУС';
+  const modeCorner = state.juryMode ? `<div class="mode-corner"><span class="mode-note">${esc(t('juryMode'))} · ${esc(state.lang === 'ru' ? 'все истории открыты' : 'барлық оқиғалар ашық')}</span></div>` : '';
+  const languageCode = state.lang === 'ru' ? 'Қазақша' : 'Русский';
   const largeFont = state.fontSize === 'large';
   const fontSizeActionLabel = largeFont ? t('fontSizeNormal') : t('fontSizeLarge');
   return `<header class="topbar"><button class="brand" data-action="map" type="button" aria-label="SAUAT"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M5 11c6-3 12-3 19 1v27c-7-4-13-4-19-1z"/><path d="M43 11c-6-3-12-3-19 1v27c7-4 13-4 19-1z"/><path d="M10 17c3-1 6-1 9 0M10 22c3-1 6-1 9 0M29 17c3-1 6-1 9 0"/><path d="m29 26 3 3 6-7"/></svg></span><span><strong>SAUAT</strong><small>${esc(t('slogan'))}</small></span></button><div class="top-actions">${back ? `<button class="icon-button" data-action="map" type="button" aria-label="${esc(t('back'))}">← <span>${esc(t('back'))}</span></button>` : ''}<span class="offline-status ${state.offlineReady ? 'ready' : ''}" aria-label="${esc(offlineLabel)}" title="${esc(offlineLabel)}" aria-live="polite"><span class="status-dot"></span><span class="offline-label">${esc(offlineLabel)}</span></span><button class="font-size-toggle" data-font-size-toggle type="button" aria-label="${esc(fontSizeActionLabel)}" aria-pressed="${largeFont}" data-large-label="${esc(t('fontSizeNormal'))}" data-normal-label="${esc(t('fontSizeLarge'))}" data-large-aria-label="${esc(t('fontSizeNormal'))}" data-normal-aria-label="${esc(t('fontSizeLarge'))}"><span class="font-size-icon" aria-hidden="true">A</span><span data-font-size-label>${esc(fontSizeActionLabel)}</span></button><button class="theme-toggle" data-action="toggle-theme" type="button" aria-label="${esc(nextThemeLabel)}" aria-pressed="${state.theme === 'dark'}">${themeIcon}<span class="theme-toggle-label">${esc(nextThemeLabel)}</span></button><button class="language-toggle" data-action="toggle-lang" type="button" aria-label="${esc(t('languageLabel'))}">${languageCode}</button></div>${modeCorner}</header>`;
@@ -177,16 +177,19 @@ function proofGame() {
   const story = proofStory(state.stories);
   if (!story) return `<div class="app-shell">${header({ back: true })}<main class="page proof-page" id="main"><h1>${esc(copy.title)}</h1><p>${esc(copy.unavailable)}</p><button class="secondary-button" data-action="map" type="button">${esc(copy.back)}</button></main></div>`;
   const segments = new Map(story.documents.flatMap((document) => document.segments.map((segment) => [segment.id, segment])));
-  const remaining = PROOF_CHAINS.filter((chain) => !state.proofMatched.includes(chain.id));
-  const card = (kind, id, value) => `<button class="proof-option ${state.proofSelection[kind] === id ? 'selected' : ''}" data-proof-kind="${kind}" data-proof-id="${esc(id)}" aria-pressed="${state.proofSelection[kind] === id}" type="button">${esc(value)}</button>`;
-  const column = (kind, title, items) => `<section class="proof-column"><h2>${esc(title)}</h2><div class="proof-options">${items.join('')}</div></section>`;
-  const done = remaining.length === 0;
-  const claims = column('claim', copy.claim, remaining.map((chain) => card('claim', chain.id, text(chain.claim))));
-  const quotes = column('quote', copy.quote, ['inscription', 'gold', 'identity'].map((id) => PROOF_CHAINS.find((chain) => chain.id === id)).filter((chain) => remaining.includes(chain)).map((chain) => card('quote', chain.segmentId, text(segments.get(chain.segmentId)?.text))));
-  const conclusions = column('conclusion', copy.conclusion, ['identity', 'inscription', 'gold'].map((id) => PROOF_CHAINS.find((chain) => chain.id === id)).filter((chain) => remaining.includes(chain)).map((chain) => card('conclusion', chain.id, text(chain.conclusion))));
-  const ready = Object.values(state.proofSelection).every(Boolean);
+  const round = state.proofMatched.length;
+  const current = PROOF_CHAINS[round];
+  const done = !current;
+  const card = (kind, id, value, index) => `<button class="proof-option ${state.proofSelection[kind] === id ? 'selected' : ''}" data-proof-kind="${kind}" data-proof-id="${esc(id)}" aria-pressed="${state.proofSelection[kind] === id}" type="button"><span class="proof-option-number">${String(index + 1).padStart(2, '0')}</span><span>${esc(value)}</span><span class="proof-option-check" aria-hidden="true">${state.proofSelection[kind] === id ? '✓' : '↗'}</span></button>`;
+  const quoteCards = ['inscription', 'gold', 'identity'].map((id) => PROOF_CHAINS.find((chain) => chain.id === id)).map((chain, index) => card('quote', chain.segmentId, text(segments.get(chain.segmentId)?.text), index)).join('');
+  const conclusionCards = ['identity', 'inscription', 'gold'].map((id) => PROOF_CHAINS.find((chain) => chain.id === id)).map((chain, index) => card('conclusion', chain.id, text(chain.conclusion), index)).join('');
+  const ready = Boolean(state.proofSelection.quote && state.proofSelection.conclusion);
   const feedback = state.proofFeedback ? `<p class="proof-feedback ${state.proofFeedback === 'correct' ? 'correct' : 'retry'}" role="status" aria-live="polite">${esc(copy[state.proofFeedback])}</p>` : '';
-  return `<div class="app-shell">${header({ back: true })}<main class="page proof-page" id="main"><button class="back-link" data-action="map" type="button">← ${esc(copy.back)}</button><div class="proof-intro"><div><p class="eyebrow">${esc(copy.eyebrow)}</p><h1>${esc(copy.title)}</h1><p class="lead">${esc(copy.intro)}</p></div><div class="proof-count"><strong>${state.proofMatched.length}/${PROOF_CHAINS.length}</strong><span>${esc(copy.progress)}</span></div></div>${done ? `<section class="proof-finish" role="status"><span class="proof-finish-mark" aria-hidden="true">✓</span><h2>${esc(copy.done)}</h2><p>${esc(copy.doneText)}</p><div class="proof-actions"><button class="primary-button" data-action="map" type="button">${esc(copy.back)}</button><button class="secondary-button" data-action="proof-replay" type="button">${esc(copy.replay)}</button></div></section>` : `<div class="proof-board">${claims}${quotes}${conclusions}</div><div class="proof-check">${feedback}<button class="primary-button" data-action="proof-check" type="button" ${ready ? '' : 'disabled'}>${esc(copy.check)} <span aria-hidden="true">→</span></button></div>`}</main></div>`;
+  const steps = [copy.claim, copy.quote, copy.conclusion].map((label, index) => {
+    const status = index === 0 ? 'done' : index === 1 ? (state.proofSelection.quote ? 'done' : 'current') : state.proofSelection.quote ? (state.proofSelection.conclusion ? 'done' : 'current') : '';
+    return `<span class="proof-step ${status}"><b>${index + 1}</b>${esc(label)}</span>`;
+  }).join('');
+  return `<div class="app-shell">${header({ back: true })}<main class="page proof-page" id="main"><button class="back-link" data-action="map" type="button">← ${esc(copy.back)}</button><div class="proof-intro"><div><p class="eyebrow">${esc(copy.eyebrow)}</p><h1>${esc(copy.title)}</h1><p class="lead">${esc(copy.intro)}</p></div><div class="proof-count"><strong>${round}/${PROOF_CHAINS.length}</strong><span>${esc(copy.progress)}</span></div></div>${done ? `<section class="proof-finish" role="status"><span class="proof-finish-mark" aria-hidden="true">✓</span><h2>${esc(copy.done)}</h2><p>${esc(copy.doneText)}</p><div class="proof-actions"><button class="primary-button" data-action="map" type="button">${esc(copy.back)}</button><button class="secondary-button" data-action="proof-replay" type="button">${esc(copy.replay)}</button></div></section>` : `<div class="proof-round"><span>${esc(copy.caseLabel)} ${String(round + 1).padStart(2, '0')} / ${String(PROOF_CHAINS.length).padStart(2, '0')}</span><div class="proof-round-track">${PROOF_CHAINS.map((_, index) => `<i class="${index <= round ? 'active' : ''}"></i>`).join('')}</div></div><div class="proof-steps" aria-label="${esc(copy.intro)}">${steps}</div><div class="proof-workspace"><section class="proof-claim"><span class="proof-section-number">01 / ${esc(copy.claim)}</span><p class="proof-source">${esc(copy.sourceLabel)}: ${esc(text(story.title))}</p><h2>${esc(copy.claimPrompt)}</h2><blockquote>${esc(text(current.claim))}</blockquote></section><div class="proof-choices"><section class="proof-choice-section"><div class="proof-choice-heading"><span class="proof-section-number">02 / ${esc(copy.quote)}</span><h2>${esc(copy.quotePrompt)}</h2></div><div class="proof-options">${quoteCards}</div></section><section class="proof-choice-section ${state.proofSelection.quote ? '' : 'waiting'}"><div class="proof-choice-heading"><span class="proof-section-number">03 / ${esc(copy.conclusion)}</span><h2>${esc(state.proofSelection.quote ? copy.conclusionPrompt : copy.nextPrompt)}</h2></div>${state.proofSelection.quote ? `<div class="proof-options">${conclusionCards}</div>` : ''}</section></div></div><div class="proof-check">${feedback}<button class="primary-button" data-action="proof-check" type="button" ${ready ? '' : 'disabled'}>${esc(copy.check)} <span aria-hidden="true">→</span></button></div>`}</main></div>`;
 }
 function map() {
   const practices = practiceStories(); const diagnostics = diagnosticStories(); const focus = heroStory(); const totals = journeyTotals();
@@ -335,6 +338,7 @@ function bind() {
   document.querySelectorAll('[data-proof-kind]').forEach((button) => button.addEventListener('click', () => {
     const { proofKind: kind, proofId: id } = button.dataset;
     state.proofSelection[kind] = state.proofSelection[kind] === id ? null : id;
+    if (kind === 'quote') state.proofSelection.conclusion = null;
     state.proofFeedback = null;
     render();
     document.querySelector(`[data-proof-kind="${kind}"][data-proof-id="${id}"]`)?.focus();
@@ -351,13 +355,15 @@ async function action(name, storyId) {
   if (name === 'teacher-guide') { state.view = 'teacher-guide'; return render(); }
   if (name === 'jury-guide') { state.juryGuideStep = 0; state.view = 'jury-guide'; return render(); }
   if (name === 'jury-guide-next') { state.juryGuideStep = (state.juryGuideStep + 1) % JURY_GUIDE_STEPS; return render(); }
-  if (name === 'proof-open' || name === 'proof-replay') { state.proofSelection = { claim: null, quote: null, conclusion: null }; state.proofMatched = []; state.proofFeedback = null; state.view = 'proof'; return render(); }
+  if (name === 'proof-open' || name === 'proof-replay') { state.proofSelection = { quote: null, conclusion: null }; state.proofMatched = []; state.proofFeedback = null; state.view = 'proof'; return render(); }
   if (name === 'proof-check') {
-    if (!Object.values(state.proofSelection).every(Boolean)) return;
-    const result = checkProofChain(state.proofSelection);
+    if (!state.proofSelection.quote || !state.proofSelection.conclusion) return;
+    const current = PROOF_CHAINS[state.proofMatched.length];
+    if (!current) return;
+    const result = checkProofChain({ claim: current.id, ...state.proofSelection });
     if (!result.complete) { state.proofFeedback = result.quoteCorrect ? 'conclusionWrong' : 'quoteWrong'; return render(); }
-    state.proofMatched.push(state.proofSelection.claim);
-    state.proofSelection = { claim: null, quote: null, conclusion: null };
+    state.proofMatched.push(current.id);
+    state.proofSelection = { quote: null, conclusion: null };
     state.proofFeedback = state.proofMatched.length === PROOF_CHAINS.length ? null : 'correct';
     if (state.proofMatched.length === PROOF_CHAINS.length) { activeProgress().proofChainsCompleted = true; if (!state.juryMode) await saveProgress(state.progress); }
     return render();
