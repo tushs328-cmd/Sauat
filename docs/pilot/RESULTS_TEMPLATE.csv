@@ -1,1 +1,1 @@
-anonId,cohortCode,grade,lang,contentVersion,eventId,mode,storyId,taskId,skill,attempt,firstTry,answerCorrect,evidenceCorrect,hintsUsed,metricPass
+eventId,anonId,ts,contentVersion,storyId,taskId,skill,mode,attempt,answerCorrect,evidenceCorrect,errorType,hintsUsed,firstTry,lang,mentorSource
