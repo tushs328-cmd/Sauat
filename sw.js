@@ -1,11 +1,11 @@
 const ROOT = new URL('./', self.location.href);
 const SAVE_DATA = new URL(self.location.href).searchParams.get('saulatSaveData') === '1';
-const CACHE = `saulat-static-03513b497af7-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
+const CACHE = `saulat-static-88f8ae16c500-${SAVE_DATA ? 'lite' : 'full'}-${ROOT.pathname}`;
 const at = (value) => new URL(String(value).replace(/^\/+/, ''), ROOT).href;
 const SHELL = [
   '', 'index.html', 'sauat.css', 'manifest.webmanifest', 'sw.js', 'dev/fixture.json',
-  'js/main.js', 'js/content.js', 'js/engine.js', 'js/storage.js', 'js/offline.js',
-  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'icons/icon-192.svg', 'icons/icon-512.svg',
+  'js/main.js', 'js/content.js', 'js/engine.js', 'js/storage.js', 'js/offline.js', 'js/about-mentor.js',
+  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'icons/icon-192.svg', 'icons/icon-512.svg',
   'assets/hero_student.webp'
 ];
 

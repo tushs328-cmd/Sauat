@@ -20,8 +20,8 @@ export function manifestUrls(manifest) {
   ]);
   return [...new Set([
     '/', '/index.html', '/sauat.css', '/manifest.webmanifest', '/sw.js', '/content/manifest.json',
-    '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js',
-    '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js', '/dev/fixture.json',
+    '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js',
+    '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js', '/js/jury-guide.js', '/dev/fixture.json',
     '/icons/icon-192.svg', '/icons/icon-512.svg', '/assets/hero_student.webp', ...stories
   ])].map(resolveStaticUrl);
 }
