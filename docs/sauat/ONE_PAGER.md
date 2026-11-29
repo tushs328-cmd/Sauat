@@ -14,7 +14,7 @@
 
 **Для учителя.** Кабинет показывает навыки и типы ошибок по импортированным локальным событиям.
 
-**Что готово.** Для демо собрано 7 историй: 5 practice и 2 diagnostic; все имеют статус `draft`. `npm test` — 74/74. Прототип: <https://tushs328-cmd.github.io/Sauat/> · код: <https://github.com/tushs328-cmd/Sauat>.
+**Что готово.** Для демо собрано 7 историй: 5 practice и 2 diagnostic; все имеют статус `draft`. `npm test` — 76/76. Прототип: <https://tushs328-cmd.github.io/Sauat/> · код: <https://github.com/tushs328-cmd/Sauat>.
 
 **Что не доказано.** Реальный школьный пилот и эффект на грамотность не проверены; качество казахского текста не подтверждено носителем.
 
@@ -34,7 +34,7 @@
 
 **For teachers.** The teacher cabinet shows skills and error types from imported local events.
 
-**What is ready.** The demo contains 7 stories: 5 practice and 2 diagnostic; all remain `draft`. `npm test`: 74/74. Prototype: <https://tushs328-cmd.github.io/Sauat/> · code: <https://github.com/tushs328-cmd/Sauat>.
+**What is ready.** The demo contains 7 stories: 5 practice and 2 diagnostic; all remain `draft`. `npm test`: 76/76. Prototype: <https://tushs328-cmd.github.io/Sauat/> · code: <https://github.com/tushs328-cmd/Sauat>.
 
 **Not proven.** No real school pilot or literacy effect has been established; Kazakh-language quality has not been confirmed by a native speaker.
 
@@ -54,7 +54,7 @@
 
 **Мұғалім үшін.** Мұғалім кабинетінде импортталған жергілікті оқиғалар бойынша дағдылар мен қателер түрлері көрсетіледі.
 
-**Дайын болғаны.** Демо жинағында 7 әңгіме бар: 5 practice және 2 diagnostic; барлығының мәртебесі `draft`. `npm test`: 74/74. Прототип: <https://tushs328-cmd.github.io/Sauat/> · код: <https://github.com/tushs328-cmd/Sauat>.
+**Дайын болғаны.** Демо жинағында 7 әңгіме бар: 5 practice және 2 diagnostic; барлығының мәртебесі `draft`. `npm test`: 76/76. Прототип: <https://tushs328-cmd.github.io/Sauat/> · код: <https://github.com/tushs328-cmd/Sauat>.
 
 **Дәлелденбегені.** Нақты мектеп пилоты мен оқу сауаттылығына әсері тексерілген жоқ; қазақша мәтін сапасын ана тілі иесі растаған жоқ.
 

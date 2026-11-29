@@ -2,7 +2,7 @@
 
 Двуязычный offline-first PWA: ученик отвечает на вопрос и выбирает фрагмент-доказательство.
 Для учеников 7–9 классов и учителей.
-Проверенный результат: 74/74 теста; стартовый набор — ≈129 KB gzip по `npm run size`.
+Проверенный результат: 76/76 тестов; стартовый набор — ≈129 KB gzip по `npm run size`.
 
 [Сайт, режим жюри](https://tushs328-cmd.github.io/Sauat/?jury=1) · [Видео](https://youtu.be/a-U3QH7f7eM) · [Слайды](docs/slides/export/slides.pdf) · [Технические детали](docs/DETAILS.md)
 
@@ -37,7 +37,7 @@ python -m http.server 4173 --directory dist
 
 ## Проверено командами
 
-- `npm test`: 74 теста, 74 pass, 0 fail.
+- `npm test`: 76 тестов, 76 pass, 0 fail.
 - `npm run build:demo`: demo-сборка содержит 7 draft-историй — 5 practice и 2 diagnostic.
 - `node scripts/static-smoke.mjs --include-draft`: `Static smoke PASS`.
 - `npm run size`: стартовый набор — ≈129 KB gzip; весь `dist` — ≈132 KB gzip.
