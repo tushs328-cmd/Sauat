@@ -15,14 +15,14 @@
 - `npm run validate`: 0 ошибок (предупреждения эвристики длины вариантов).
 - `npm run build:demo`: 7 историй (5 practice + 2 diagnostic).
 - `node scripts/static-smoke.mjs --include-draft`: PASS.
-- `npm run size`: стартовый набор 123,4 КБ gzip, всего 126,5 КБ gzip (лимит 1465 КБ), PASS.
+- `npm run size`: стартовый набор 129,7 КБ gzip, всего 132,8 КБ gzip (лимит 1465 КБ), PASS.
 - Публичный URL без входа (Playwright Chromium): live-прогон первого задания 7 историй в RU и KK — 14/14; после отключения сети и перезагрузки карта открылась с 7 историями при `navigator.onLine=false`; ошибок консоли — 0.
 
 ## Файлы сдачи
 | Файл | Размер, байт | SHA-256 |
 |---|---:|---|
 | `SAUAT_pitch.mp4` (2:37,6; 1280×720; в репозитории `docs/video/`) | 4992839 | `4e84cd8fdee26bbd3cf7010385b50861663170101c1f45685fa8eff8e209905d` |
-| `docs/slides/export/slides.pdf` (10 слайдов) | 293858 | `779875a037900d5dd099e681d08f38deba58cecab3e342ce9691573a8ea48086e` |
+| `docs/slides/export/slides.pdf` (10 слайдов) | 236721 | `c0d86bdfc35d8c6536f5628f49d6c33859c80e74f7f3f507b8808df4d0847f46` |
 
 Каждый файл меньше 20 000 000 байт.
 
