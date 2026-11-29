@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 
-test('demo build keeps ordinary progression, jury opt-in, relative assets and versioned cache', () => {
+test('demo build keeps ordinary progression, jury opt-in, relative assets and versioned cache', async () => {
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'saulat-demo-contract-'));
   try {
     const result = spawnSync(process.execPath, ['scripts/build-static.mjs', '--include-draft'], { cwd: process.cwd(), env: { ...process.env, SAULAT_DIST_DIR: output }, encoding: 'utf8' });
@@ -32,6 +32,22 @@ test('demo build keeps ordinary progression, jury opt-in, relative assets and ve
     assert.match(serviceWorker, /assets\/hero_student\.webp/);
     const manifestOnly = createHash('sha256').update(JSON.stringify(manifest)).digest('hex').slice(0, 12);
     assert.doesNotMatch(serviceWorker, new RegExp(`saulat-static-${manifestOnly}-`));
+
+    const start = main.indexOf('function eventErrorType');
+    const end = main.indexOf('\nfunction ratio', start);
+    const { summarizeEvents } = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(main.slice(start, end))}`);
+    const syntheticEvent = (eventId, overrides = {}) => ({ synthetic: true, eventId, mode: 'practice', skill: 'infer', firstTry: true, answerCorrect: false, evidenceCorrect: true, hintsUsed: 0, ...overrides });
+    const summary = summarizeEvents([
+      syntheticEvent('reflect-evidence-synthetic-1'),
+      syntheticEvent('reflect-evidence-synthetic-2', { answerCorrect: true }),
+      syntheticEvent('reflect-meaning-synthetic-1', { answerCorrect: true, evidenceCorrect: true }),
+      syntheticEvent('reflect-connection-synthetic-1'),
+      syntheticEvent('event-synthetic-1'),
+      syntheticEvent('reflect-ignored-synthetic-1'),
+      syntheticEvent('event-jury-synthetic-1', { eventId: 'reflect-meaning-jury-1', mode: 'jury' })
+    ]);
+    assert.deepEqual(summary.reflection.types, [{ type: 'evidence', count: 2 }, { type: 'meaning', count: 1 }, { type: 'connection', count: 1 }]);
+    assert.equal(summary.reflection.total, 4);
   } finally {
     fs.rmSync(output, { recursive: true, force: true });
   }
