@@ -33,8 +33,8 @@ const { port } = server.address();
 const base = `http://127.0.0.1:${port}/demo/`;
 try {
   const index = await (await fetch(base)).text();
-  assert.match(index, /href="\.\/sauat\.css"/);
-  assert.match(index, /src="\.\/js\/main\.js"/);
+  assert.match(index, /href="\.\/sauat\.css(?:\?v=[^\"]+)?"/);
+  assert.match(index, /src="\.\/js\/main\.js(?:\?v=[^\"]+)?"/);
 
   const manifest = await (await fetch(`${base}content/manifest.json`)).json();
   if (includeDraft) {

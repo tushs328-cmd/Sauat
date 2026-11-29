@@ -67,7 +67,7 @@ export function manifestUrls(manifest) {
   return [...new Set([
     '/', '/index.html', '/sauat.css', '/manifest.webmanifest', '/sw.js', '/content/manifest.json',
     '/js/main.js', '/js/content.js', '/js/engine.js', '/js/storage.js', '/js/offline.js', '/js/about-mentor.js',
-    '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js', '/js/jury-guide.js', '/dev/fixture.json',
+    '/js/i18n/index.js', '/js/i18n/ru.js', '/js/i18n/kk.js', '/js/jury-guide.js', '/js/proof-chain.js', '/dev/fixture.json',
     '/icons/icon-192.svg', '/icons/icon-512.svg', ...stories
   ])].map(resolveStaticUrl);
 }
@@ -95,7 +95,7 @@ const at = (value) => new URL(String(value).replace(/^\\/+/, ''), ROOT).href;
 const SHELL = [
   '', 'index.html', 'sauat.css', 'manifest.webmanifest', 'sw.js', 'dev/fixture.json',
   'js/main.js', 'js/content.js', 'js/engine.js', 'js/storage.js', 'js/offline.js', 'js/about-mentor.js',
-  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'icons/icon-192.svg', 'icons/icon-512.svg'
+  'js/i18n/index.js', 'js/i18n/ru.js', 'js/i18n/kk.js', 'js/jury-guide.js', 'js/proof-chain.js', 'icons/icon-192.svg', 'icons/icon-512.svg'
 ];
 
 function safeRelative(value) {

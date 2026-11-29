@@ -19,8 +19,8 @@ test('demo build keeps ordinary progression, jury opt-in, relative assets and ve
     const main = fs.readFileSync(path.join(output, 'js', 'main.js'), 'utf8');
     const webManifest = JSON.parse(fs.readFileSync(path.join(output, 'manifest.webmanifest'), 'utf8'));
     const serviceWorker = fs.readFileSync(path.join(output, 'sw.js'), 'utf8');
-    assert.match(index, /href="\.\/sauat\.css"/);
-    assert.match(index, /src="\.\/js\/main\.js"/);
+    assert.match(index, /href="\.\/sauat\.css(?:\?v=[^\"]+)?"/);
+    assert.match(index, /src="\.\/js\/main\.js(?:\?v=[^\"]+)?"/);
     assert.equal(fs.existsSync(path.join(output, 'legacy.html')), false);
     assert.equal(fs.existsSync(path.join(output, 'app.js')), false);
     assert.equal(fs.existsSync(path.join(output, 'styles.css')), false);
